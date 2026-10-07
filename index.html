@@ -273,6 +273,24 @@
   .curio-value{ font-size:14px; font-weight:600; }
   .curio-sub{ font-family:var(--font-mono); font-size:12px; color:var(--text-muted); white-space:nowrap; text-align:right; }
 
+  .catstat{ border-bottom:1px solid var(--line); }
+  .catstat:last-child{ border-bottom:none; }
+  .catstat summary{
+    list-style:none; cursor:pointer; display:flex; align-items:center; gap:12px; padding:13px 0;
+  }
+  .catstat summary::-webkit-details-marker{ display:none; }
+  .catstat-main{ flex:1; min-width:0; }
+  .catstat-name{ font-size:14px; font-weight:600; display:flex; justify-content:space-between; gap:8px; }
+  .catstat-amt{ font-family:var(--font-mono); font-size:13px; }
+  .catstat-bar{ height:5px; border-radius:3px; background:var(--surface-2); margin-top:6px; overflow:hidden; }
+  .catstat-bar > span{ display:block; height:100%; border-radius:3px; }
+  .catstat-meta{ font-size:11.5px; color:var(--text-muted); margin-top:4px; }
+  .catstat-chev{ color:var(--text-muted); transition:transform .2s; }
+  .catstat[open] .catstat-chev{ transform:rotate(90deg); }
+  .catstat-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px 14px; padding:0 0 14px 50px; }
+  .catstat-cell .k{ font-size:11px; color:var(--text-muted); }
+  .catstat-cell .v{ font-size:13px; font-weight:600; }
+
   /* EMPTY STATES */
   .empty{
     text-align:center;
@@ -527,11 +545,11 @@
           <span class="stat-value" id="expenseAmount">—</span>
         </div>
         <div class="stat stat-invested">
-          <span class="stat-label">📈 Investito</span>
+          <span class="stat-label" id="investedLabel">📈 Investito</span>
           <span class="stat-value" id="investedAmount">—</span>
         </div>
       </div>
-      <p class="ledger-note" id="ledgerNote" style="display:none;">Il Bilancio non include gli investimenti.</p>
+      <p class="ledger-note" id="ledgerNote" style="display:none;">Il Bilancio non include gli investimenti: versamenti e prelievi sono solo spostamenti di soldi, non spese né entrate.</p>
       <p class="ledger-meta" id="ledgerMeta">Caricamento…</p>
     </div>
   </div>
@@ -613,6 +631,15 @@
       </div>
       <div class="curio-list" id="curioList"></div>
     </div>
+    <h3 class="section-title" style="font-size:16px; margin-top:20px;">Per categoria di spesa</h3>
+    <p class="section-sub" id="catStatsSub">Segue il periodo selezionato in alto</p>
+    <div class="card">
+      <div class="empty" id="catStatsEmpty">
+        <span class="glyph">🗂️</span>
+        Nessuna spesa nel periodo selezionato.
+      </div>
+      <div id="catStatsList"></div>
+    </div>
   </div>
 
   <div class="section">
@@ -639,11 +666,16 @@
           <span class="stat-label">Versato</span>
           <span class="stat-value" id="portfolioDeposited" style="color:var(--text);">—</span>
         </div>
+        <div class="stat" id="portfolioWithdrawnStat" style="display:none;">
+          <span class="stat-label">Prelevato</span>
+          <span class="stat-value" id="portfolioWithdrawn" style="color:var(--gold);">—</span>
+        </div>
         <div class="stat">
           <span class="stat-label">Guadagno/Perdita</span>
           <span class="stat-value" id="portfolioReturns">—</span>
         </div>
       </div>
+      <p class="ledger-note" id="portfolioNote" style="display:none;">I prelievi riducono il Valore attuale ma non sono una perdita: il Guadagno/Perdita conta solo i rendimenti.</p>
       <div class="empty" id="portfolioEmpty">
         <span class="glyph">📈</span>
         Nessun investimento registrato ancora.
@@ -657,7 +689,7 @@
 
   <div class="section">
     <h2 class="section-title">Movimenti portafoglio</h2>
-    <p class="section-sub">I versamenti registrati nel tuo portafoglio</p>
+    <p class="section-sub">Versamenti, prelievi e rendimenti del tuo portafoglio</p>
     <div class="card">
       <div class="empty" id="investEmpty">
         <span class="glyph">💹</span>
@@ -688,6 +720,7 @@
       <label>Tipo di movimento</label>
       <div class="mini-toggle" id="investFlowToggle">
         <button type="button" class="mini-chip active" data-flow="deposit">Versamento</button>
+        <button type="button" class="mini-chip" data-flow="withdrawal">Prelievo</button>
         <button type="button" class="mini-chip" data-flow="return">Guadagno/Perdita</button>
       </div>
     </div>
@@ -882,7 +915,7 @@
   let manageType = 'expense';
   let editingTxnId = null;
   let formCurrency = 'EUR';
-  let investFlow = 'deposit';   // 'deposit' | 'return'
+  let investFlow = 'deposit';   // 'deposit' | 'withdrawal' | 'return'
   let returnSign = 'gain';      // 'gain' | 'loss' (solo quando investFlow === 'return')
   let trendGranularity = 'month';
   let txnExpanded = false;
@@ -1159,7 +1192,8 @@
   // riga informativa "Investito" nella card Bilancio. Non va confuso con
   // investmentTotal(), che e' sempre cumulativo su tutta la vita del portafoglio.
   function periodInvestmentTotal(list, cur){
-    return list.filter(t=>t.type==='investment').reduce((s,t)=> s + convert(t.amount, t.currency, cur), 0);
+    // Netto dei soldi spostati: versamenti meno prelievi (i rendimenti non sono soldi spostati).
+    return list.filter(t=>t.type==='investment' && t.flow!=='return').reduce((s,t)=> s + convert(t.amount, t.currency, cur), 0);
   }
 
   function monthlyTrend(targetCur, months){
@@ -1241,13 +1275,19 @@
       .reduce((s,t)=> s + convert(t.amount, t.currency, cur), 0);
   }
 
+  // Totale prelevato (valore positivo); i prelievi sono salvati con importo negativo.
+  function investmentWithdrawn(cur){
+    return -getInvestments().filter(t=>t.flow==='withdrawal')
+      .reduce((s,t)=> s + convert(t.amount, t.currency, cur), 0);
+  }
+
   function investmentBreakdown(targetCur){
     const map = {};
     getInvestments().forEach(t=>{
       const amt = convert(t.amount, t.currency, targetCur);
       map[t.category] = (map[t.category]||0) + amt;
     });
-    const total = Object.values(map).reduce((a,b)=>a+b,0);
+    const total = Object.values(map).filter(v=>v>0).reduce((a,b)=>a+b,0);
     return categories.investment.map(c=>({
       ...c,
       amount: map[c.id]||0,
@@ -1352,7 +1392,111 @@
     return items;
   }
 
+  // Statistiche per categoria di spesa, sul periodo selezionato (mese o totale).
+  function computeCategoryStats(cur){
+    const allExp = transactions.filter(t=>t.type==='expense');
+    const monthMode = periodMode === 'month';
+    const ym = localYmStr(viewMonth);
+    const prevYm = localYmStr(new Date(viewMonth.getFullYear(), viewMonth.getMonth()-1, 1));
+    const inPeriod = monthMode ? allExp.filter(t=>t.date.slice(0,7)===ym) : allExp;
+    const periodTotal = inPeriod.reduce((s,t)=> s + convert(t.amount,t.currency,cur), 0);
+
+    // giorni del periodo per la media giornaliera
+    let days;
+    if (monthMode){
+      days = isCurrentMonth(viewMonth) ? new Date().getDate() : daysInMonth(viewMonth);
+    } else {
+      const minDate = transactions.reduce((m,t)=> t.date < m ? t.date : m, transactions[0] ? transactions[0].date : localDateStr(new Date()));
+      days = Math.max(1, Math.round((new Date() - new Date(minDate+'T00:00:00'))/86400000)+1);
+    }
+
+    const byCat = {};
+    allExp.forEach(t=>{ (byCat[t.category] = byCat[t.category] || []).push(t); });
+    const ids = new Set(inPeriod.map(t=>t.category));
+
+    return Array.from(ids).map(id=>{
+      const c = catById(id) || FALLBACK_CAT;
+      const mine = inPeriod.filter(t=>t.category===id);
+      const total = mine.reduce((s,t)=> s + convert(t.amount,t.currency,cur), 0);
+      let max = mine[0];
+      mine.forEach(t=>{ if (convert(t.amount,t.currency,cur) > convert(max.amount,max.currency,cur)) max = t; });
+      // totali mensili di questa categoria (su tutta la storia)
+      const monthly = {};
+      (byCat[id]||[]).forEach(t=>{ const k=t.date.slice(0,7); monthly[k]=(monthly[k]||0)+convert(t.amount,t.currency,cur); });
+      const monthKeys = Object.keys(monthly);
+      let topKey = null;
+      monthKeys.forEach(k=>{ if (topKey===null || monthly[k] > monthly[topKey]) topKey = k; });
+      const monthlyAvg = monthKeys.length ? monthKeys.reduce((s,k)=>s+monthly[k],0)/monthKeys.length : 0;
+      return {
+        id, label:c.label, icon:c.icon, color:c.color,
+        total, share: periodTotal>0 ? total/periodTotal*100 : 0,
+        count: mine.length, avgTxn: total/mine.length,
+        maxAmt: convert(max.amount,max.currency,cur), maxDate: max.date,
+        perDay: total/days,
+        prev: monthMode ? (monthly[prevYm]||0) : null,
+        monthlyAvg, topKey, topVal: topKey ? monthly[topKey] : 0
+      };
+    }).sort((a,b)=>b.total-a.total);
+  }
+
+  const openCatStats = new Set();
+
+  function renderCategoryStats(cur){
+    const list = $('catStatsList'), empty = $('catStatsEmpty');
+    const stats = computeCategoryStats(cur);
+    $('catStatsSub').textContent = periodMode === 'month'
+      ? 'Dettaglio di ' + monthLabel(viewMonth).toLowerCase() + ' · tocca una categoria per aprirla'
+      : 'Dettaglio su tutto il periodo · tocca una categoria per aprirla';
+    if (stats.length === 0){
+      empty.style.display = 'block';
+      list.innerHTML = '';
+      return;
+    }
+    empty.style.display = 'none';
+    const mask = v => hideBalance ? '••••' : v;
+    list.innerHTML = stats.map(st=>{
+      let cmp;
+      if (st.prev !== null){
+        if (st.prev === 0) cmp = 'Nessuna spesa il mese prima';
+        else {
+          const d = (st.total - st.prev)/st.prev*100;
+          cmp = (d>=0?'+':'−') + Math.abs(d).toFixed(0) + '% rispetto al mese prima';
+        }
+      } else {
+        cmp = 'Media mensile ' + fmt(st.monthlyAvg, cur);
+      }
+      const topLabel = st.topKey ? monthLabel(new Date(st.topKey+'-01T00:00:00')) + ' (' + fmt(st.topVal,cur) + ')' : '—';
+      return `
+      <details class="catstat" data-cs="${st.id}" ${openCatStats.has(st.id)?'open':''}>
+        <summary>
+          <div class="curio-icon" style="background:${st.color}33; color:${st.color};">${st.icon}</div>
+          <div class="catstat-main">
+            <div class="catstat-name"><span>${st.label}</span><span class="catstat-amt">${mask(fmt(st.total,cur))}</span></div>
+            <div class="catstat-bar"><span style="width:${st.share.toFixed(1)}%; background:${st.color};"></span></div>
+            <div class="catstat-meta">${st.share.toFixed(0)}% delle spese · ${st.count} ${st.count===1?'spesa':'spese'}</div>
+          </div>
+          <span class="catstat-chev">›</span>
+        </summary>
+        <div class="catstat-grid">
+          <div class="catstat-cell"><div class="k">Media per spesa</div><div class="v">${mask(fmt(st.avgTxn,cur))}</div></div>
+          <div class="catstat-cell"><div class="k">Media al giorno</div><div class="v">${mask(fmt(st.perDay,cur))}</div></div>
+          <div class="catstat-cell"><div class="k">Spesa più grande</div><div class="v">${mask(fmt(st.maxAmt,cur))}</div><div class="k">${fmtDate(st.maxDate)}</div></div>
+          <div class="catstat-cell"><div class="k">Confronto</div><div class="v">${mask(cmp)}</div></div>
+          <div class="catstat-cell" style="grid-column:1/-1;"><div class="k">Mese più alto di sempre</div><div class="v">${mask(topLabel)}</div></div>
+        </div>
+      </details>`;
+    }).join('');
+  }
+
+  document.addEventListener('toggle', (e)=>{
+    const d = e.target;
+    if (d && d.classList && d.classList.contains('catstat')){
+      if (d.open) openCatStats.add(d.dataset.cs); else openCatStats.delete(d.dataset.cs);
+    }
+  }, true);
+
   function renderStatistics(cur){
+    renderCategoryStats(cur);
     $('avgMonthLabel').textContent = 'In ' + monthLabel(viewMonth).toLowerCase();
     const avgMonth = avgDailySpendForMonth(cur, viewMonth);
     $('avgMonthValue').textContent = hideBalance ? '••••' : (avgMonth == null ? '—' : fmt(avgMonth, cur) + '/g');
@@ -1423,8 +1567,9 @@
     $('ledgerAmount').style.color = hideBalance ? 'var(--text-muted)' : (totals.balance >= 0 ? 'var(--sage)' : 'var(--coral)');
     $('incomeAmount').textContent = hideBalance ? '••••' : '+ ' + fmt(totals.income, cur);
     $('expenseAmount').textContent = hideBalance ? '••••' : '− ' + fmt(totals.expense, cur);
-    $('investedAmount').textContent = hideBalance ? '••••' : fmt(investedThisPeriod, cur);
-    $('ledgerNote').style.display = investedThisPeriod > 0 ? 'block' : 'none';
+    $('investedLabel').textContent = investedThisPeriod < 0 ? '📉 Prelevato (netto)' : '📈 Investito';
+    $('investedAmount').textContent = hideBalance ? '••••' : fmt(Math.abs(investedThisPeriod), cur);
+    $('ledgerNote').style.display = filtered.some(t=>t.type==='investment' && t.flow!=='return') ? 'block' : 'none';
     $('ledgerMeta').textContent = filtered.length + (filtered.length===1 ? ' transazione registrata' : ' transazioni registrate');
 
     renderCategoryChart(filtered, cur);
@@ -1617,6 +1762,9 @@
     let sign = '', amtClass = '';
     if (t.type === 'income'){ sign = '+ '; amtClass = 'is-income'; }
     else if (t.type === 'expense'){ sign = '− '; amtClass = 'is-expense'; }
+    else if (t.type === 'investment' && t.flow === 'withdrawal'){
+      sign = '− '; amtClass = 'is-investment';
+    }
     else if (t.type === 'investment' && t.flow === 'return'){
       sign = converted >= 0 ? '+ ' : '− ';
       amtClass = converted >= 0 ? 'is-income' : 'is-expense';
@@ -1624,7 +1772,7 @@
       sign = ''; amtClass = 'is-investment';
     }
     const isReturn = t.type === 'investment' && t.flow === 'return';
-    const catLine = c.label + (isReturn ? ' · Rendimento' : '');
+    const catLine = c.label + (isReturn ? ' · Rendimento' : (t.type === 'investment' && t.flow === 'withdrawal' ? ' · Prelievo' : ''));
     return `
       <div class="txn-row" data-id="${t.id}">
         <div class="txn-icon" style="background:${c.color}33; color:${c.color};">${c.icon}</div>
@@ -1675,6 +1823,7 @@
   function renderPortfolio(cur){
     const deposited = investmentDeposited(cur);
     const returns = investmentReturns(cur);
+    const withdrawn = investmentWithdrawn(cur);
     const hasData = getInvestments().length > 0;
 
     $('portfolioTotal').textContent = hideBalance ? '••••••' : fmt(investmentTotal(cur), cur);
@@ -1682,6 +1831,10 @@
 
     if (hasData){
       $('portfolioDeposited').textContent = hideBalance ? '••••' : fmt(deposited, cur);
+      const hasW = getInvestments().some(t=>t.flow==='withdrawal');
+      $('portfolioWithdrawnStat').style.display = hasW ? 'block' : 'none';
+      $('portfolioNote').style.display = hasW ? 'block' : 'none';
+      $('portfolioWithdrawn').textContent = hideBalance ? '••••' : '− ' + fmt(withdrawn, cur);
       const returnsEl = $('portfolioReturns');
       if (hideBalance){
         returnsEl.textContent = '••••';
@@ -1949,6 +2102,14 @@
     if (selectedType === 'investment'){
       flow = investFlow;
       if (investFlow === 'return' && returnSign === 'loss') finalAmount = -Math.abs(amount);
+      if (investFlow === 'withdrawal'){
+        finalAmount = -Math.abs(amount);
+        const available = investmentTotal(settings.currency);
+        const asked = convert(Math.abs(amount), formCurrency, settings.currency);
+        const prev = editingTxnId ? getInvestments().find(t=>t.id===editingTxnId) : null;
+        const avail = available - (prev ? convert(prev.amount, prev.currency, settings.currency) : 0);
+        if (asked > avail + 0.005 && !confirm("Stai prelevando più di quanto risulta nel portafoglio. Continuare?")) return;
+      }
     }
 
     if (editingTxnId){
@@ -1984,7 +2145,7 @@
       render();
       let msg = 'Spesa aggiunta';
       if (selectedType === 'income') msg = 'Guadagno aggiunto';
-      else if (selectedType === 'investment') msg = investFlow === 'return' ? (returnSign === 'loss' ? 'Perdita registrata' : 'Guadagno registrato') : 'Versamento aggiunto';
+      else if (selectedType === 'investment') msg = investFlow === 'return' ? (returnSign === 'loss' ? 'Perdita registrata' : 'Guadagno registrato') : (investFlow === 'withdrawal' ? 'Prelievo registrato' : 'Versamento aggiunto');
       showToast(msg);
     }
   });
