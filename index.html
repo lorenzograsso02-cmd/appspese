@@ -273,6 +273,27 @@
   .curio-value{ font-size:14px; font-weight:600; }
   .curio-sub{ font-family:var(--font-mono); font-size:12px; color:var(--text-muted); white-space:nowrap; text-align:right; }
 
+  /* GOALS */
+  .goal-summary{ font-size:13px; font-weight:600; margin-bottom:6px; }
+  .goal-row{ padding:13px 0; border-bottom:1px solid var(--line); cursor:pointer; }
+  .goal-row:last-of-type{ border-bottom:none; }
+  .goal-top{ display:flex; align-items:center; gap:12px; }
+  .goal-info{ flex:1; min-width:0; }
+  .goal-name{ font-size:14px; font-weight:600; display:flex; justify-content:space-between; gap:8px; }
+  .goal-amt{ font-family:var(--font-mono); font-size:12px; color:var(--text-muted); white-space:nowrap; }
+  .goal-bar{ height:7px; border-radius:4px; background:var(--surface-2); margin-top:7px; overflow:hidden; }
+  .goal-bar > span{ display:block; height:100%; border-radius:4px; transition:width .3s; }
+  .goal-status{ font-size:12px; font-weight:600; margin-top:6px; }
+  .goal-hint{ font-size:11.5px; color:var(--text-muted); margin-top:2px; }
+  /* LINE CHART BY CATEGORY */
+  .line-canvas-wrap{ width:100%; height:260px; }
+  .line-chips{ display:flex; flex-wrap:wrap; gap:7px; margin:2px 0 12px; }
+  .line-chip{
+    padding:6px 11px; border-radius:999px; border:1px solid var(--line);
+    background:var(--surface-2); color:var(--text-muted); font-size:12px; font-weight:600;
+  }
+  .line-quick{ display:flex; gap:14px; margin-bottom:10px; }
+
   .catstat{ border-bottom:1px solid var(--line); }
   .catstat:last-child{ border-bottom:none; }
   .catstat summary{
@@ -595,6 +616,20 @@
   </div>
 
   <div class="section">
+    <h2 class="section-title">Obiettivi</h2>
+    <p class="section-sub" id="goalsSub">Limiti di spesa mensili per categoria</p>
+    <div class="card">
+      <p class="goal-summary" id="goalsSummary" style="display:none;"></p>
+      <div class="empty" id="goalsEmpty">
+        <span class="glyph">🎯</span>
+        Imposta un limite mensile per una categoria, ad esempio «Shopping: massimo 100 €».
+      </div>
+      <div id="goalsList"></div>
+      <button class="btn-secondary" id="addGoalBtn">+ Nuovo obiettivo</button>
+    </div>
+  </div>
+
+  <div class="section">
     <h2 class="section-title">Andamento</h2>
     <p class="section-sub" id="trendSub">Entrate e uscite, ultimi 6 mesi</p>
     <div class="mini-toggle" id="trendToggle">
@@ -605,6 +640,31 @@
     <div class="card">
       <div class="bar-canvas-wrap"><canvas id="barChart"></canvas></div>
       <p class="chart-note" id="trendNote"></p>
+    </div>
+
+    <h3 class="section-title" style="font-size:16px; margin-top:20px;">Andamento per categoria</h3>
+    <p class="section-sub" id="lineSub">Scegli le categorie da confrontare nel tempo</p>
+    <div class="mini-toggle" id="lineTypeToggle">
+      <button type="button" class="mini-chip active" data-ltype="expense">Spese</button>
+      <button type="button" class="mini-chip" data-ltype="income">Entrate</button>
+    </div>
+    <div class="mini-toggle" id="lineGranToggle">
+      <button type="button" class="mini-chip active" data-lgran="month">Mensile</button>
+      <button type="button" class="mini-chip" data-lgran="week">Settimanale</button>
+      <button type="button" class="mini-chip" data-lgran="day">Giornaliero</button>
+    </div>
+    <div class="card">
+      <div class="line-quick">
+        <button type="button" class="manage-link" id="lineAllBtn">Tutte</button>
+        <button type="button" class="manage-link" id="lineNoneBtn">Nessuna</button>
+      </div>
+      <div class="line-chips" id="lineChips"></div>
+      <div class="empty" id="lineEmpty" style="display:none;">
+        <span class="glyph">📉</span>
+        Seleziona almeno una categoria per vedere l'andamento.
+      </div>
+      <div class="line-canvas-wrap" id="lineWrap"><canvas id="lineChart"></canvas></div>
+      <p class="chart-note" id="lineNote"></p>
     </div>
   </div>
 
@@ -700,6 +760,10 @@
     </div>
   </div>
 
+<div style="text-align:center; margin:8px 0 90px;">
+  <button type="button" id="removeImportBtn" style="display:none; background:none; border:none; color:var(--text-muted); text-decoration:underline; font-size:12px; padding:8px;">Rimuovi i dati importati dall'Excel</button>
+</div>
+
 </div>
 
 <button class="fab" id="openAdd" aria-label="Aggiungi spesa o guadagno">+</button>
@@ -761,6 +825,28 @@
   </div>
 </div>
 
+<!-- GOAL SHEET -->
+<div class="overlay" id="goalOverlay">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <h2 id="goalSheetTitle">Nuovo obiettivo</h2>
+    <div class="field">
+      <label>Categoria di spesa</label>
+      <div class="cat-grid" id="goalCatGrid"></div>
+    </div>
+    <div class="field">
+      <label for="goalAmountInput">Limite mensile</label>
+      <div class="amount-input-row">
+        <span id="goalAmountSym">€</span>
+        <input type="number" id="goalAmountInput" inputmode="decimal" step="0.01" min="0" placeholder="0.00">
+      </div>
+    </div>
+    <button class="btn-primary" id="saveGoalBtn" disabled>Salva obiettivo</button>
+    <button class="btn-ghost" id="deleteGoalBtn" style="display:none;">Elimina obiettivo</button>
+    <button class="btn-ghost" id="cancelGoalBtn" style="color:var(--text-muted); border-color:var(--line);">Annulla</button>
+  </div>
+</div>
+
 <!-- CURRENCY SHEET -->
 <div class="overlay" id="curOverlay">
   <div class="sheet">
@@ -815,6 +901,7 @@
   </div>
 </div>
 
+<script src="import-data.js"></script>
 <script>
 (function(){
   "use strict";
@@ -928,6 +1015,13 @@
   let donutChart = null;
   let incomeChart = null;
   let barChart = null;
+  let lineChart = null;
+  let lineType = 'expense';        // 'expense' | 'income'
+  let lineGran = 'month';          // 'month' | 'week' | 'day'
+  const lineSel = {expense:null, income:null};   // Set di id categoria (null = scelta automatica)
+  const LINE_TOTAL = '__total';
+  let goals = {};                  // { idCategoria: {amount, currency} } limite mensile
+  let goalPick = null, goalEditing = null;
   let portfolioChart = null;
 
   const $ = (id) => document.getElementById(id);
@@ -1102,6 +1196,56 @@
     catch(e){ console.error('storage error', e); showToast('Errore nel salvataggio'); }
   }
 
+  // ---------- IMPORT UNA TANTUM DAL FILE EXCEL ----------
+  // I dati stanno in import-data.js. Ogni movimento ha un id fisso (imp1-xxxx),
+  // quindi anche rieseguendo l'import non si creano mai duplicati.
+  const IMPORT_FLAG = 'importBudget_v1';
+  async function runBudgetImport(){
+    try{
+      const data = window.IMPORT_BUDGET_V1;
+      if (!data || localStorage.getItem(IMPORT_FLAG)) return;
+      // categorie: aggiungi solo quelle mancanti, senza toccare le tue modifiche
+      let catsChanged = false;
+      ['expense','income'].forEach(type=>{
+        (data.categories[type]||[]).forEach(c=>{
+          if (!categories[type].some(x=>x.id===c.id)){ categories[type].push({...c}); catsChanged = true; }
+        });
+      });
+      // le categorie "base" usate dai movimenti importati, se le avevi eliminate, tornano
+      const need = {expense:DEFAULT_EXPENSE_CATEGORIES, income:DEFAULT_INCOME_CATEGORIES};
+      const used = new Set(data.transactions.map(t=>t.category));
+      ['expense','income'].forEach(type=>{
+        need[type].forEach(c=>{
+          if (used.has(c.id) && !categories[type].some(x=>x.id===c.id)){ categories[type].push({...c}); catsChanged = true; }
+        });
+      });
+      if (catsChanged) await persistCategories();
+
+      const have = new Set(transactions.map(t=>t.id));
+      const base = Date.now();
+      let added = 0;
+      data.transactions.forEach((t,i)=>{
+        if (have.has(t.id)) return;
+        transactions.push({...t, createdAt: base + i});
+        added++;
+      });
+      await persistTransactions();
+      localStorage.setItem(IMPORT_FLAG, 'done');
+      if (added > 0) setTimeout(()=> showToast('Importati ' + added + ' movimenti dal tuo Excel'), 600);
+    }catch(e){ console.error('import error', e); }
+  }
+
+  async function removeBudgetImport(){
+    const n = transactions.filter(t=>String(t.id).startsWith('imp1-')).length;
+    if (n === 0) return;
+    if (!confirm('Rimuovere i ' + n + ' movimenti importati dall\'Excel? I tuoi altri dati restano.')) return;
+    transactions = transactions.filter(t=>!String(t.id).startsWith('imp1-'));
+    await persistTransactions();
+    try{ localStorage.setItem(IMPORT_FLAG, 'removed'); }catch(e){}
+    render();
+    showToast('Dati importati rimossi');
+  }
+
   async function loadAll(){
     await loadCategories();
     try{
@@ -1118,6 +1262,8 @@
     hideBalance = settings.hideBalance;
     applyHideBalanceUI();
 
+    try{ const g = localStorage.getItem('goals'); goals = g ? JSON.parse(g) : {}; }catch(e){ goals = {}; }
+    await runBudgetImport();
     await ensureRates(false);
     render();
   }
@@ -1495,6 +1641,286 @@
     }
   }, true);
 
+  // ---------- OBIETTIVI ----------
+  function persistGoals(){
+    try{ localStorage.setItem('goals', JSON.stringify(goals)); }
+    catch(e){ console.error('storage error', e); showToast('Errore nel salvataggio'); }
+  }
+
+  function renderGoals(cur){
+    // Gli obiettivi sono mensili: in vista "Mensile" seguono il mese sfogliato,
+    // in vista "Totale" mostrano il mese in corso.
+    const md = periodMode === 'month' ? viewMonth : new Date();
+    const ym = localYmStr(md);
+    const inProgress = isCurrentMonth(md);
+    const spentBy = {};
+    transactions.forEach(t=>{
+      if (t.type==='expense' && t.date.slice(0,7)===ym)
+        spentBy[t.category] = (spentBy[t.category]||0) + convert(t.amount, t.currency, cur);
+    });
+    const ids = Object.keys(goals);
+    $('goalsSub').textContent = 'Limiti di spesa mensili · ' + monthLabel(md);
+    $('goalsEmpty').style.display = ids.length === 0 ? 'block' : 'none';
+    const mask = v => hideBalance ? '••••' : v;
+
+    const rows = ids.map(id=>{
+      const g = goals[id];
+      const c = catById(id) || FALLBACK_CAT;
+      const cap = convert(g.amount, g.currency, cur);
+      const spent = spentBy[id] || 0;
+      const ratio = cap > 0 ? spent/cap : 0;
+      return {id, c, cap, spent, ratio};
+    }).sort((a,b)=> b.ratio - a.ratio);
+
+    const ok = rows.filter(r=>r.spent <= r.cap).length;
+    const sum = $('goalsSummary');
+    if (rows.length){
+      sum.style.display = 'block';
+      sum.textContent = (inProgress ? 'Finora nei limiti: ' : 'Rispettati: ') + ok + ' su ' + rows.length;
+      sum.style.color = ok === rows.length ? 'var(--sage)' : 'var(--coral)';
+    } else sum.style.display = 'none';
+
+    $('goalsList').innerHTML = rows.map(r=>{
+      let color, status, hint = '';
+      const left = r.cap - r.spent;
+      if (r.spent > r.cap){
+        color = '#E2725B'; status = '⚠️ Superato di ' + mask(fmt(r.spent - r.cap, cur));
+      } else if (r.ratio >= 0.8){
+        color = '#E3B23C'; status = 'Quasi al limite · restano ' + mask(fmt(left, cur));
+      } else {
+        color = '#6FAE8B'; status = '✓ Nel limite · restano ' + mask(fmt(left, cur));
+      }
+      if (inProgress && r.spent <= r.cap){
+        const elapsed = new Date().getDate();
+        const projected = r.spent / Math.max(1, elapsed) * daysInMonth(md);
+        if (elapsed >= 5 && projected > r.cap) hint = 'Di questo passo arriverai a ~' + mask(fmt(projected, cur)) + ' a fine mese';
+      }
+      return `
+      <div class="goal-row" data-goal="${r.id}">
+        <div class="goal-top">
+          <div class="curio-icon" style="background:${r.c.color}33; color:${r.c.color};">${r.c.icon}</div>
+          <div class="goal-info">
+            <div class="goal-name"><span>${r.c.label}</span><span class="goal-amt">${mask(fmt(r.spent,cur))} / ${mask(fmt(r.cap,cur))}</span></div>
+            <div class="goal-bar"><span style="width:${Math.min(100, r.ratio*100).toFixed(1)}%; background:${color};"></span></div>
+          </div>
+        </div>
+        <div class="goal-status" style="color:${color}; padding-left:50px;">${status}</div>
+        ${hint ? `<div class="goal-hint" style="padding-left:50px;">${hint}</div>` : ''}
+      </div>`;
+    }).join('');
+  }
+
+  function buildGoalGrid(){
+    const grid = $('goalCatGrid');
+    grid.innerHTML = categories.expense.map(c=>{
+      const taken = goals[c.id] && c.id !== goalEditing;
+      const locked = goalEditing && c.id !== goalEditing;
+      return `<button type="button" class="cat-btn${goalPick===c.id?' active':''}" data-gc="${c.id}" ${(taken||locked)?'disabled style="opacity:.35"':''}><span class="em">${c.icon}</span>${c.label}</button>`;
+    }).join('');
+    grid.querySelectorAll('[data-gc]:not([disabled])').forEach(b=>{
+      b.addEventListener('click', ()=>{
+        goalPick = b.dataset.gc;
+        grid.querySelectorAll('.cat-btn').forEach(x=>x.classList.toggle('active', x===b));
+        validateGoalForm();
+      });
+    });
+  }
+
+  function validateGoalForm(){
+    $('saveGoalBtn').disabled = !(goalPick && parseFloat($('goalAmountInput').value) > 0);
+  }
+
+  function openGoalSheet(catId){
+    const cur = settings.currency;
+    goalEditing = catId || null;
+    goalPick = catId || null;
+    $('goalSheetTitle').textContent = catId ? 'Modifica obiettivo' : 'Nuovo obiettivo';
+    $('goalAmountSym').textContent = (CURRENCY_META[cur] && CURRENCY_META[cur].symbol) || cur;
+    $('goalAmountInput').value = catId ? Math.round(convert(goals[catId].amount, goals[catId].currency, cur)*100)/100 : '';
+    $('deleteGoalBtn').style.display = catId ? 'block' : 'none';
+    buildGoalGrid();
+    validateGoalForm();
+    openSheet('goalOverlay');
+  }
+
+  $('addGoalBtn').addEventListener('click', ()=>{
+    if (categories.expense.every(c=>goals[c.id])){ showToast('Hai già un obiettivo per ogni categoria'); return; }
+    openGoalSheet(null);
+  });
+  $('goalAmountInput').addEventListener('input', validateGoalForm);
+  $('cancelGoalBtn').addEventListener('click', ()=> closeSheet('goalOverlay'));
+  $('goalOverlay').addEventListener('click', (e)=>{ if (e.target.id==='goalOverlay') closeSheet('goalOverlay'); });
+  $('saveGoalBtn').addEventListener('click', ()=>{
+    const amt = parseFloat($('goalAmountInput').value);
+    if (!goalPick || !(amt > 0)) return;
+    goals[goalPick] = {amount: amt, currency: settings.currency};
+    persistGoals();
+    closeSheet('goalOverlay');
+    render();
+    showToast('Obiettivo salvato');
+  });
+  $('deleteGoalBtn').addEventListener('click', ()=>{
+    if (!goalEditing) return;
+    if (!confirm('Eliminare questo obiettivo?')) return;
+    delete goals[goalEditing];
+    persistGoals();
+    closeSheet('goalOverlay');
+    render();
+    showToast('Obiettivo eliminato');
+  });
+  $('goalsList').addEventListener('click', (e)=>{
+    const row = e.target.closest('[data-goal]');
+    if (row) openGoalSheet(row.dataset.goal);
+  });
+
+  // ---------- ANDAMENTO PER CATEGORIA (grafico a linee) ----------
+  function mondayStr(ds){
+    const d = new Date(ds + 'T00:00:00');
+    const diff = (d.getDay() + 6) % 7;
+    return localDateStr(new Date(d.getFullYear(), d.getMonth(), d.getDate() - diff));
+  }
+
+  function lineBuckets(){
+    const now = new Date();
+    const out = [];
+    let keyOf, note, sub;
+    if (lineGran === 'day'){
+      for (let i=29;i>=0;i--){
+        const d = new Date(now.getFullYear(), now.getMonth(), now.getDate()-i);
+        out.push({key:localDateStr(d), label:d.getDate()+' '+MONTHS_IT[d.getMonth()]});
+      }
+      keyOf = t=>t.date; sub = 'ultimi 30 giorni'; note = 'Il punto tratteggiato finale è oggi, giornata ancora in corso.';
+    } else if (lineGran === 'week'){
+      const diff = (now.getDay()+6)%7;
+      const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate()-diff);
+      for (let i=11;i>=0;i--){
+        const d = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate()-i*7);
+        out.push({key:localDateStr(d), label:d.getDate()+' '+MONTHS_IT[d.getMonth()]});
+      }
+      keyOf = t=>mondayStr(t.date); sub = 'ultime 12 settimane'; note = 'Il tratto tratteggiato finale è la settimana in corso, ancora incompleta.';
+    } else {
+      // dal primo mese con dati fino a oggi (minimo 6, massimo 24 mesi)
+      let first = now.getFullYear()*12 + now.getMonth();
+      transactions.forEach(t=>{
+        const m = parseInt(t.date.slice(0,4),10)*12 + parseInt(t.date.slice(5,7),10) - 1;
+        if (m < first) first = m;
+      });
+      const span = Math.max(6, Math.min(24, now.getFullYear()*12 + now.getMonth() - first + 1));
+      for (let i=span-1;i>=0;i--){
+        const d = new Date(now.getFullYear(), now.getMonth()-i, 1);
+        out.push({key:localYmStr(d), label:MONTHS_IT[d.getMonth()]+" '"+String(d.getFullYear()).slice(2)});
+      }
+      keyOf = t=>t.date.slice(0,7); sub = span + ' mesi'; note = 'Il tratto tratteggiato finale è il mese in corso, ancora incompleto.';
+    }
+    return {buckets:out, keyOf, note, sub};
+  }
+
+  function renderCategoryLine(cur){
+    const list = categories[lineType];
+    const {buckets, keyOf, note, sub} = lineBuckets();
+    const idx = {}; buckets.forEach((b,i)=> idx[b.key]=i);
+
+    // somme per categoria e per bucket
+    const sums = {}; const total = new Array(buckets.length).fill(0);
+    transactions.forEach(t=>{
+      if (t.type !== lineType) return;
+      const i = idx[keyOf(t)];
+      if (i === undefined) return;
+      const v = convert(t.amount, t.currency, cur);
+      (sums[t.category] = sums[t.category] || new Array(buckets.length).fill(0))[i] += v;
+      total[i] += v;
+    });
+
+    // selezione iniziale automatica: le 3 categorie piu' pesanti del periodo
+    if (lineSel[lineType] === null){
+      const top = Object.keys(sums).sort((a,b)=> sums[b].reduce((x,y)=>x+y,0) - sums[a].reduce((x,y)=>x+y,0)).slice(0,3);
+      if (top.length) lineSel[lineType] = new Set(top);
+    }
+    const sel = lineSel[lineType] || new Set();
+
+    $('lineSub').textContent = (lineType==='expense' ? 'Spese' : 'Entrate') + ' per categoria, ' + sub;
+    $('lineNote').textContent = note;
+
+    // chip: Totale + categorie
+    const chips = [{id:LINE_TOTAL, label:'Σ Totale', color:'#F4EFE3'}].concat(list.map(c=>({id:c.id, label:c.icon+' '+c.label, color:c.color})));
+    $('lineChips').innerHTML = chips.map(c=>{
+      const on = sel.has(c.id);
+      const st = on ? `background:${hexToRgba(c.color,0.2)}; border-color:${c.color}; color:var(--text);` : '';
+      return `<button type="button" class="line-chip" data-lc="${c.id}" style="${st}">${c.label}</button>`;
+    }).join('');
+
+    const datasets = [];
+    chips.forEach(c=>{
+      if (!sel.has(c.id)) return;
+      const data = c.id === LINE_TOTAL ? total : (sums[c.id] || new Array(buckets.length).fill(0));
+      const n = data.length;
+      datasets.push({
+        label: c.id === LINE_TOTAL ? 'Totale' : c.label.replace(/^\S+\s/, ''),
+        data, borderColor:c.color, backgroundColor:hexToRgba(c.color,0.15),
+        borderWidth:2.5, tension:0.3,
+        borderDash: c.id === LINE_TOTAL ? [2,3] : undefined,
+        pointRadius: lineGran==='day' ? 0 : 3, pointHoverRadius:5, pointBackgroundColor:c.color,
+        segment:{ borderDash: ctx => ctx.p1DataIndex === n-1 ? [5,4] : undefined }
+      });
+    });
+
+    if (lineChart){ lineChart.destroy(); lineChart = null; }
+    const empty = datasets.length === 0;
+    $('lineEmpty').style.display = empty ? 'block' : 'none';
+    $('lineWrap').style.display = empty ? 'none' : 'block';
+    if (empty) return;
+
+    lineChart = new Chart($('lineChart').getContext('2d'), {
+      type:'line',
+      data:{ labels: buckets.map(b=>b.label), datasets },
+      options:{
+        responsive:true, maintainAspectRatio:false,
+        interaction:{ mode:'index', intersect:false },
+        plugins:{
+          legend:{ display:false },
+          tooltip:{ itemSort:(a,b)=> b.parsed.y - a.parsed.y, callbacks:{ label:(c)=> ' ' + c.dataset.label + ': ' + fmt(c.parsed.y, cur) } }
+        },
+        scales:{
+          x:{ grid:{display:false}, ticks:{color:'#94A0C2', font:{family:'Space Mono', size:10.5}, maxRotation:0, autoSkip:true, maxTicksLimit: lineGran==='month' ? 6 : 7 } },
+          y:{ beginAtZero:true, grid:{color:'rgba(244,239,227,0.08)'}, ticks:{color:'#94A0C2', font:{size:10.5}, maxTicksLimit:5,
+                callback:(v)=> ((CURRENCY_META[cur]&&CURRENCY_META[cur].symbol)||cur) + v } }
+        },
+        animation:{ duration:350 }
+      }
+    });
+  }
+
+  $('lineChips').addEventListener('click', (e)=>{
+    const b = e.target.closest('[data-lc]');
+    if (!b) return;
+    const set = lineSel[lineType] || (lineSel[lineType] = new Set());
+    const id = b.dataset.lc;
+    if (set.has(id)) set.delete(id); else set.add(id);
+    renderCategoryLine(settings.currency);
+  });
+  $('lineAllBtn').addEventListener('click', ()=>{
+    lineSel[lineType] = new Set(categories[lineType].map(c=>c.id));
+    renderCategoryLine(settings.currency);
+  });
+  $('lineNoneBtn').addEventListener('click', ()=>{
+    lineSel[lineType] = new Set();
+    renderCategoryLine(settings.currency);
+  });
+  document.querySelectorAll('#lineTypeToggle .mini-chip').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      lineType = btn.dataset.ltype;
+      document.querySelectorAll('#lineTypeToggle .mini-chip').forEach(b=> b.classList.toggle('active', b===btn));
+      renderCategoryLine(settings.currency);
+    });
+  });
+  document.querySelectorAll('#lineGranToggle .mini-chip').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      lineGran = btn.dataset.lgran;
+      document.querySelectorAll('#lineGranToggle .mini-chip').forEach(b=> b.classList.toggle('active', b===btn));
+      renderCategoryLine(settings.currency);
+    });
+  });
+
   function renderStatistics(cur){
     renderCategoryStats(cur);
     $('avgMonthLabel').textContent = 'In ' + monthLabel(viewMonth).toLowerCase();
@@ -1574,8 +2000,11 @@
 
     renderCategoryChart(filtered, cur);
     renderIncomeChart(filtered, cur);
+    renderGoals(cur);
     renderTrendChart(cur);
+    renderCategoryLine(cur);
     renderStatistics(cur);
+    $('removeImportBtn').style.display = transactions.some(t=>String(t.id).startsWith('imp1-')) ? 'inline-block' : 'none';
     renderTransactions(filtered, cur);
     renderPortfolio(cur);
   }
@@ -2431,6 +2860,7 @@
 
   // ---------- INIT ----------
   $('dateInput').value = todayStr();
+  $('removeImportBtn').addEventListener('click', removeBudgetImport);
   loadAll();
 
   if ('serviceWorker' in navigator) {
