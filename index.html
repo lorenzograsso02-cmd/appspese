@@ -55,7 +55,7 @@
     min-height:100vh;
     background:var(--app-bg);
     position:relative;
-    padding-bottom:110px;
+    padding-bottom:150px;
     box-shadow:0 0 60px rgba(0,0,0,0.4);
   }
 
@@ -273,7 +273,58 @@
   .curio-value{ font-size:14px; font-weight:600; }
   .curio-sub{ font-family:var(--font-mono); font-size:12px; color:var(--text-muted); white-space:nowrap; text-align:right; }
 
-  /* TOAST ACTION / FILTERS / BACKUP / ANNUAL */
+  /* TABS / NAV / TREND DROPDOWN */
+  .topbar-actions{ display:flex; align-items:center; gap:8px; }
+  .icon-top-btn{
+    width:38px; height:38px; border-radius:50%; border:1px solid var(--line);
+    background:var(--surface-2); font-size:17px; display:flex; align-items:center; justify-content:center;
+  }
+  body[data-tab="trend"] .fab, body[data-tab="stats"] .fab, body[data-tab="goals"] .fab{ display:none; }
+  .tab-pane{ display:none; }
+  .tab-pane.active{ display:block; animation:paneIn .2s ease; }
+  @keyframes paneIn{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:none;} }
+  .bottom-nav{
+    position:fixed; bottom:0; left:50%; transform:translateX(-50%);
+    width:100%; max-width:480px; display:flex;
+    background:var(--surface); border-top:1px solid var(--line);
+    z-index:45; padding-bottom:env(safe-area-inset-bottom);
+  }
+  .nav-btn{
+    flex:1; background:none; border:none; padding:9px 0 8px; color:var(--text-muted);
+    font-size:10.5px; font-weight:600; display:flex; flex-direction:column; align-items:center; gap:3px;
+  }
+  .nav-btn .ni{ font-size:19px; line-height:1; filter:grayscale(1) opacity(.7); }
+  .nav-btn.active{ color:var(--gold); }
+  .nav-btn.active .ni{ filter:none; }
+  .trend-controls{ display:flex; gap:10px; align-items:stretch; margin-bottom:12px; }
+  .dd{ position:relative; flex:1; min-width:0; }
+  .dd-btn{
+    width:100%; display:flex; justify-content:space-between; align-items:center; gap:8px;
+    background:var(--surface-2); border:1px solid var(--line); border-radius:14px;
+    padding:11px 14px; color:var(--text); font-size:13.5px; font-weight:600;
+  }
+  .dd-btn[aria-expanded="true"]{ border-color:var(--gold); }
+  .dd-label{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .dd-caret{ color:var(--text-muted); }
+  .dd-panel{
+    display:none; position:absolute; top:calc(100% + 6px); left:0; right:-60px; z-index:30;
+    background:var(--surface-3); border:1px solid var(--line); border-radius:16px;
+    box-shadow:0 14px 34px rgba(0,0,0,.45); max-height:56vh; overflow-y:auto; padding:6px 0 0;
+  }
+  .dd-panel.open{ display:block; }
+  .dd-group{ font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:var(--text-muted); padding:10px 14px 4px; }
+  .dd-row{ display:flex; align-items:center; gap:10px; padding:9px 14px; font-size:13.5px; cursor:pointer; }
+  .dd-row:active{ background:var(--surface-2); }
+  .dd-row input{ accent-color:var(--gold); width:17px; height:17px; flex:none; }
+  .dd-dot{ width:10px; height:10px; border-radius:50%; flex:none; }
+  .dd-foot{ position:sticky; bottom:0; display:flex; justify-content:space-between; padding:10px 14px; background:var(--surface-3); border-top:1px solid var(--line); }
+  .seg{ display:flex; background:var(--surface-2); border:1px solid var(--line); border-radius:14px; padding:3px; flex:none; }
+  .seg-btn{ background:none; border:none; color:var(--text-muted); font-size:12.5px; font-weight:600; padding:0 11px; border-radius:11px; }
+  .seg-btn.active{ background:var(--gold); color:#1A1200; }
+  .trend-card{ padding:14px 10px 10px; }
+  .trend-canvas-wrap{ width:100%; height:240px; }
+
+  /* TOAST ACTION / FILTERS / BACKUP */
   .toast.has-action{ pointer-events:auto; display:flex; align-items:center; gap:14px; }
   .toast-action{ background:none; border:none; color:var(--gold); font-weight:700; font-size:13px; padding:0; }
   .filter-row{ display:flex; gap:8px; margin-bottom:10px; }
@@ -294,15 +345,6 @@
   .backup-row{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
   .backup-row .btn-secondary{ margin-top:0; }
   .backup-status{ font-size:12.5px; margin-bottom:10px; }
-  .year-table{ width:100%; border-collapse:collapse; font-size:12px; }
-  .year-table th{ font-size:10.5px; color:var(--text-muted); font-weight:600; text-transform:uppercase; letter-spacing:.04em; text-align:right; padding:6px 3px; }
-  .year-table th:first-child, .year-table td:first-child{ text-align:left; }
-  .year-table td{ font-family:var(--font-mono); text-align:right; padding:8px 3px; border-top:1px solid var(--line); white-space:nowrap; }
-  .year-table td:first-child{ font-family:inherit; font-weight:600; }
-  .year-table tr.total td{ font-weight:700; border-top:2px solid var(--line); }
-  .year-table tr.best td:first-child::after{ content:' ★'; color:var(--gold); }
-  .year-table tr.worst td:first-child::after{ content:' ▲'; color:var(--coral); }
-  .year-nav{ display:flex; align-items:center; justify-content:center; gap:16px; margin-bottom:12px; }
   .portfolio-line-wrap{ width:100%; height:200px; margin-top:14px; }
 
   /* GOALS */
@@ -394,7 +436,7 @@
   /* FAB */
   .fab{
     position:fixed;
-    bottom:26px;
+    bottom:78px;
     left:50%;
     transform:translateX(calc(-50% + 190px));
     width:58px; height:58px;
@@ -560,7 +602,7 @@
 
   /* TOAST */
   .toast{
-    position:fixed; bottom:100px; left:50%; transform:translateX(-50%) translateY(20px);
+    position:fixed; bottom:150px; left:50%; transform:translateX(-50%) translateY(20px);
     background:var(--surface-3); color:var(--text); border:1px solid var(--line);
     padding:11px 18px; border-radius:999px; font-size:13px;
     opacity:0; pointer-events:none; transition:all .25s ease; z-index:60;
@@ -569,17 +611,23 @@
   .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
 </style>
 </head>
-<body>
+<body data-tab="home">
 
 <div class="app">
 
   <div class="topbar">
     <div>
-      <p class="eyebrow">Spese, guadagni e investimenti</p>
+      <p class="eyebrow">Le tue finanze</p>
       <h1>Le Mie Spese</h1>
     </div>
-    <button class="currency-badge" id="openCurrency">💱 <span id="curCode">EUR</span></button>
+    <div class="topbar-actions">
+      <button class="icon-top-btn" id="openSettings" aria-label="Impostazioni e backup">⚙️</button>
+      <button class="currency-badge" id="openCurrency">💱 <span id="curCode">EUR</span></button>
+    </div>
   </div>
+
+  <!-- ===== HOME ===== -->
+  <div class="tab-pane active" data-pane="home">
 
   <div class="ledger-wrap">
     <div class="ledger-card">
@@ -620,7 +668,7 @@
 
   <div class="section">
     <h2 class="section-title">Uscite per categoria</h2>
-    <p class="section-sub">Suddivisione delle spese nel periodo selezionato</p>
+    <p class="section-sub" id="categorySub">Suddivisione delle spese nel periodo selezionato</p>
     <div class="card" id="categoryCard">
       <div class="empty" id="categoryEmpty">
         <span class="glyph">🧾</span>
@@ -630,6 +678,7 @@
         <div class="donut-canvas-wrap"><canvas id="donutChart"></canvas></div>
         <div class="legend" id="legendList"></div>
       </div>
+      <p class="chart-note" id="top5Note" style="display:none;"></p>
     </div>
   </div>
 
@@ -645,107 +694,6 @@
         <div class="donut-canvas-wrap"><canvas id="incomeDonutChart"></canvas></div>
         <div class="legend" id="incomeLegendList"></div>
       </div>
-    </div>
-  </div>
-
-  <div class="section">
-    <h2 class="section-title">Obiettivi</h2>
-    <p class="section-sub" id="goalsSub">Limiti e obiettivi mensili</p>
-    <div class="card">
-      <p class="goal-summary" id="goalsSummary" style="display:none;"></p>
-      <div class="empty" id="goalsEmpty">
-        <span class="glyph">🎯</span>
-        Imposta un limite mensile per una categoria (es. «Shopping: massimo 100 €»), un tetto sulla spesa totale o un risparmio minimo al mese.
-      </div>
-      <div id="goalsList"></div>
-      <button class="btn-secondary" id="addGoalBtn">+ Nuovo obiettivo</button>
-    </div>
-  </div>
-
-  <div class="section">
-    <h2 class="section-title">Andamento</h2>
-    <p class="section-sub" id="trendSub">Entrate e uscite, ultimi 6 mesi</p>
-    <div class="mini-toggle" id="trendToggle">
-      <button type="button" class="mini-chip active" data-gran="month">Mensile</button>
-      <button type="button" class="mini-chip" data-gran="week">Settimanale</button>
-      <button type="button" class="mini-chip" data-gran="day">Giornaliero</button>
-    </div>
-    <div class="card">
-      <div class="bar-canvas-wrap"><canvas id="barChart"></canvas></div>
-      <p class="chart-note" id="trendNote"></p>
-    </div>
-
-    <h3 class="section-title" style="font-size:16px; margin-top:20px;">Andamento per categoria</h3>
-    <p class="section-sub" id="lineSub">Scegli le categorie da confrontare nel tempo</p>
-    <div class="mini-toggle" id="lineTypeToggle">
-      <button type="button" class="mini-chip active" data-ltype="expense">Spese</button>
-      <button type="button" class="mini-chip" data-ltype="income">Entrate</button>
-    </div>
-    <div class="mini-toggle" id="lineGranToggle">
-      <button type="button" class="mini-chip active" data-lgran="month">Mensile</button>
-      <button type="button" class="mini-chip" data-lgran="week">Settimanale</button>
-      <button type="button" class="mini-chip" data-lgran="day">Giornaliero</button>
-    </div>
-    <div class="card">
-      <div class="line-quick">
-        <button type="button" class="manage-link" id="lineAllBtn">Tutte</button>
-        <button type="button" class="manage-link" id="lineNoneBtn">Nessuna</button>
-      </div>
-      <div class="line-chips" id="lineChips"></div>
-      <div class="empty" id="lineEmpty" style="display:none;">
-        <span class="glyph">📉</span>
-        Seleziona almeno una categoria per vedere l'andamento.
-      </div>
-      <div class="line-canvas-wrap" id="lineWrap"><canvas id="lineChart"></canvas></div>
-      <p class="chart-note" id="lineNote"></p>
-    </div>
-  </div>
-
-  <div class="section">
-    <h2 class="section-title">Statistiche</h2>
-    <p class="section-sub">Spesa media e curiosità sui tuoi dati</p>
-    <div class="card">
-      <p class="section-sub" style="margin-bottom:6px;">Spesa media al giorno</p>
-      <div class="ledger-stats" style="border-top:none; margin-top:0; padding-top:0;">
-        <div class="stat">
-          <span class="stat-label" id="avgMonthLabel">In questo mese</span>
-          <span class="stat-value" id="avgMonthValue" style="color:var(--coral); font-size:16px;">—</span>
-        </div>
-        <div class="stat">
-          <span class="stat-label">Da sempre</span>
-          <span class="stat-value" id="avgAllValue" style="color:var(--coral); font-size:16px;">—</span>
-        </div>
-      </div>
-    </div>
-    <div class="card" style="margin-top:12px;">
-      <div class="empty" id="curioEmpty">
-        <span class="glyph">✨</span>
-        Aggiungi qualche spesa per scoprire le tue curiosità.
-      </div>
-      <div class="curio-list" id="curioList"></div>
-    </div>
-    <h3 class="section-title" style="font-size:16px; margin-top:20px;">Per categoria di spesa</h3>
-    <p class="section-sub" id="catStatsSub">Segue il periodo selezionato in alto</p>
-    <div class="card">
-      <div class="empty" id="catStatsEmpty">
-        <span class="glyph">🗂️</span>
-        Nessuna spesa nel periodo selezionato.
-      </div>
-      <div id="catStatsList"></div>
-    </div>
-  </div>
-
-  <div class="section">
-    <h2 class="section-title">Riepilogo annuale</h2>
-    <p class="section-sub" id="yearSub">Mese per mese, con confronto sull'anno precedente</p>
-    <div class="card">
-      <div class="year-nav">
-        <button type="button" class="month-nav-btn" id="prevYearBtn" aria-label="Anno precedente">‹</button>
-        <span class="month-nav-label" id="yearLabel">—</span>
-        <button type="button" class="month-nav-btn" id="nextYearBtn" aria-label="Anno successivo">›</button>
-      </div>
-      <table class="year-table" id="yearTable"></table>
-      <p class="chart-note" id="yearNote"></p>
     </div>
   </div>
 
@@ -774,6 +722,98 @@
     </div>
   </div>
 
+  </div>
+  <!-- /HOME -->
+
+  <div class="tab-pane" data-pane="trend">
+  <div class="section">
+    <h2 class="section-title">Andamento</h2>
+    <p class="section-sub" id="trendSub">Scegli cosa confrontare nel tempo</p>
+    <div class="trend-controls">
+      <div class="dd" id="trendDd">
+        <button type="button" class="dd-btn" id="trendDdBtn" aria-haspopup="true" aria-expanded="false">
+          <span class="dd-label" id="trendDdLabel">Entrate · Uscite</span><span class="dd-caret">▾</span>
+        </button>
+        <div class="dd-panel" id="trendDdPanel"></div>
+      </div>
+      <div class="seg" id="trendGranToggle">
+        <button type="button" class="seg-btn active" data-gran="month">Mesi</button>
+        <button type="button" class="seg-btn" data-gran="week">Sett.</button>
+        <button type="button" class="seg-btn" data-gran="day">Giorni</button>
+      </div>
+    </div>
+    <div class="card trend-card">
+      <div class="empty" id="trendEmpty" style="display:none;">
+        <span class="glyph">📉</span>
+        Apri il menu e scegli almeno una voce da mostrare.
+      </div>
+      <div class="trend-canvas-wrap" id="trendWrap"><canvas id="trendChart"></canvas></div>
+      <p class="chart-note" id="trendNote"></p>
+    </div>
+  </div>
+  </div>
+
+  <div class="tab-pane" data-pane="goals">
+  <div class="section">
+    <h2 class="section-title">Obiettivi</h2>
+    <p class="section-sub" id="goalsSub">Limiti e obiettivi mensili</p>
+    <div class="month-nav" style="margin:0 0 12px; padding:0;">
+      <button type="button" class="month-nav-btn" id="goalsPrevBtn" aria-label="Mese precedente">‹</button>
+      <span class="month-nav-label" id="goalsMonthLabel">—</span>
+      <button type="button" class="month-nav-btn" id="goalsNextBtn" aria-label="Mese successivo">›</button>
+    </div>
+    <div class="card">
+      <p class="goal-summary" id="goalsSummary" style="display:none;"></p>
+      <div class="empty" id="goalsEmpty">
+        <span class="glyph">🎯</span>
+        Imposta un limite mensile per una categoria (es. «Shopping: massimo 100 €»), un tetto sulla spesa totale o un risparmio minimo al mese.
+      </div>
+      <div id="goalsList"></div>
+      <button class="btn-secondary" id="addGoalBtn">+ Nuovo obiettivo</button>
+    </div>
+  </div>
+
+  </div>
+
+  <div class="tab-pane" data-pane="stats">
+  <div class="section">
+    <h2 class="section-title">Statistiche</h2>
+    <p class="section-sub" id="statsSub">Spesa media e curiosità dell'anno</p>
+    <div class="mini-toggle" id="statYearToggle"></div>
+    <div class="card">
+      <p class="section-sub" style="margin-bottom:6px;">Spesa media al giorno</p>
+      <div class="ledger-stats" style="border-top:none; margin-top:0; padding-top:0;">
+        <div class="stat">
+          <span class="stat-label" id="avgMonthLabel">In questo mese</span>
+          <span class="stat-value" id="avgMonthValue" style="color:var(--coral); font-size:16px;">—</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label" id="avgYearLabel">Nell'anno</span>
+          <span class="stat-value" id="avgYearValue" style="color:var(--coral); font-size:16px;">—</span>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:12px;">
+      <div class="empty" id="curioEmpty">
+        <span class="glyph">✨</span>
+        Nessuna spesa registrata in questo anno.
+      </div>
+      <div class="curio-list" id="curioList"></div>
+    </div>
+    <h3 class="section-title" style="font-size:16px; margin-top:20px;">Per categoria di spesa</h3>
+    <p class="section-sub" id="catStatsSub">Dettaglio dell'anno</p>
+    <div class="card">
+      <div class="empty" id="catStatsEmpty">
+        <span class="glyph">🗂️</span>
+        Nessuna spesa in questo anno.
+      </div>
+      <div id="catStatsList"></div>
+    </div>
+  </div>
+
+  </div>
+
+  <div class="tab-pane" data-pane="portfolio">
   <div class="section">
     <h2 class="section-title">Portafoglio</h2>
     <p class="section-sub">Il totale investito, suddiviso per categoria</p>
@@ -824,25 +864,37 @@
     </div>
   </div>
 
-  <div class="section">
-    <h2 class="section-title">Backup dei dati</h2>
-    <p class="section-sub">I dati stanno solo su questo telefono: salvane una copia</p>
-    <div class="card">
-      <p class="backup-status" id="backupStatus"></p>
-      <div class="backup-row">
-        <button type="button" class="btn-secondary" id="exportJsonBtn">⬇️ Backup (JSON)</button>
-        <button type="button" class="btn-secondary" id="exportCsvBtn">⬇️ Esporta CSV</button>
-      </div>
-      <button type="button" class="btn-secondary" id="importBackupBtn">⬆️ Ripristina da backup</button>
-      <input type="file" id="importFile" accept=".json,application/json" style="display:none;">
-    </div>
   </div>
 
-<div style="text-align:center; margin:8px 0 90px;">
-  <button type="button" id="removeImportBtn" style="display:none; background:none; border:none; color:var(--text-muted); text-decoration:underline; font-size:12px; padding:8px;">Rimuovi i dati importati dall'Excel</button>
 </div>
 
+<!-- SETTINGS / BACKUP SHEET -->
+<div class="overlay" id="settingsOverlay">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <h2>Backup dei dati</h2>
+    <p class="section-sub" style="margin:-8px 0 14px;">I dati stanno solo su questo telefono: salvane una copia ogni tanto.</p>
+    <p class="backup-status" id="backupStatus"></p>
+    <div class="backup-row">
+      <button type="button" class="btn-secondary" id="exportJsonBtn">⬇️ Backup (JSON)</button>
+      <button type="button" class="btn-secondary" id="exportCsvBtn">⬇️ Esporta CSV</button>
+    </div>
+    <button type="button" class="btn-secondary" id="importBackupBtn">⬆️ Ripristina da backup</button>
+    <input type="file" id="importFile" accept=".json,application/json" style="display:none;">
+    <div style="text-align:center; margin-top:10px;">
+      <button type="button" id="removeImportBtn" style="display:none; background:none; border:none; color:var(--text-muted); text-decoration:underline; font-size:12px; padding:8px;">Rimuovi i dati importati dall'Excel</button>
+    </div>
+    <button class="btn-ghost" id="closeSettingsBtn" style="color:var(--text-muted); border-color:var(--line); margin-top:6px;">Chiudi</button>
+  </div>
 </div>
+
+<nav class="bottom-nav" id="bottomNav" aria-label="Sezioni">
+  <button type="button" class="nav-btn active" data-tab="home"><span class="ni">🏠</span>Home</button>
+  <button type="button" class="nav-btn" data-tab="trend"><span class="ni">📈</span>Andamento</button>
+  <button type="button" class="nav-btn" data-tab="goals"><span class="ni">🎯</span>Obiettivi</button>
+  <button type="button" class="nav-btn" data-tab="stats"><span class="ni">📊</span>Statistiche</button>
+  <button type="button" class="nav-btn" data-tab="portfolio"><span class="ni">💼</span>Portafoglio</button>
+</nav>
 
 <button class="fab" id="openAdd" aria-label="Aggiungi spesa o guadagno">+</button>
 
@@ -1082,9 +1134,7 @@
   let formCurrency = 'EUR';
   let investFlow = 'deposit';   // 'deposit' | 'withdrawal' | 'return'
   let returnSign = 'gain';      // 'gain' | 'loss' (solo quando investFlow === 'return')
-  let trendGranularity = 'month';
   let txnExpanded = false;
-  let annualYear = new Date().getFullYear();
   const txnFilter = {q:'', cat:'', from:'', to:''};
   let investExpanded = false;
   let catEditorMode = 'create';   // 'create' | 'edit'
@@ -1094,13 +1144,12 @@
   let catEditorColor = '#8A93AD';
   let donutChart = null;
   let incomeChart = null;
-  let barChart = null;
+  let trendChart = null;
   let portfolioTimeChart = null;
-  let lineChart = null;
-  let lineType = 'expense';        // 'expense' | 'income'
-  let lineGran = 'month';          // 'month' | 'week' | 'day'
-  const lineSel = {expense:null, income:null};   // Set di id categoria (null = scelta automatica)
-  const LINE_TOTAL = '__total';
+  let trendGran = 'month';         // 'month' | 'week' | 'day'
+  let trendSel = new Set(['t:income','t:expense']);
+  let statYear = new Date().getFullYear();
+  let goalMonth = new Date();
   let goals = {};                  // { idCategoria: {amount, currency} } limite mensile
   let goalPick = null, goalEditing = null;
   let portfolioChart = null;
@@ -1351,7 +1400,10 @@
     applyHideBalanceUI();
 
     try{ const g = localStorage.getItem('goals'); goals = g ? JSON.parse(g) : {}; }catch(e){ goals = {}; }
+    try{ const ts = localStorage.getItem('trendSel'); if (ts) trendSel = new Set(JSON.parse(ts)); }catch(e){}
     await runBudgetImport();
+    const mergedCats = await mergeDuplicateCategories();
+    if (mergedCats > 0) setTimeout(()=> showToast('Unite ' + mergedCats + ' categorie doppie'), 1500);
     await ensureRates(false);
     render();
   }
@@ -1430,64 +1482,6 @@
     return list.filter(t=>t.type==='investment' && t.flow!=='return').reduce((s,t)=> s + convert(t.amount, t.currency, cur), 0);
   }
 
-  function monthlyTrend(targetCur, months){
-    const now = new Date();
-    const buckets = [];
-    for (let i=months-1;i>=0;i--){
-      const d = new Date(now.getFullYear(), now.getMonth()-i, 1);
-      const ym = localYmStr(d);
-      buckets.push({ym, label: MONTHS_IT[d.getMonth()], income:0, expense:0});
-    }
-    transactions.forEach(t=>{
-      if (t.type === 'investment') return;
-      const ym = t.date.slice(0,7);
-      const b = buckets.find(b=>b.ym===ym);
-      if (!b) return;
-      const amt = convert(t.amount, t.currency, targetCur);
-      if (t.type === 'income') b.income += amt; else b.expense += amt;
-    });
-    return buckets;
-  }
-
-  function weeklyTrend(targetCur, weeks){
-    const now = new Date();
-    const day = now.getDay(); // 0=domenica .. 6=sabato
-    const diffToMonday = (day === 0) ? 6 : day - 1;
-    const thisMonday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - diffToMonday);
-    const buckets = [];
-    for (let i=weeks-1;i>=0;i--){
-      const start = new Date(thisMonday.getFullYear(), thisMonday.getMonth(), thisMonday.getDate() - i*7);
-      const end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 6);
-      buckets.push({ start, end, label: start.getDate() + ' ' + MONTHS_IT[start.getMonth()], income:0, expense:0 });
-    }
-    transactions.forEach(t=>{
-      if (t.type === 'investment') return;
-      const d = new Date(t.date + 'T00:00:00');
-      const b = buckets.find(b => d >= b.start && d <= b.end);
-      if (!b) return;
-      const amt = convert(t.amount, t.currency, targetCur);
-      if (t.type === 'income') b.income += amt; else b.expense += amt;
-    });
-    return buckets;
-  }
-
-  function dailyTrend(targetCur, days){
-    const today = new Date();
-    const buckets = [];
-    for (let i=days-1;i>=0;i--){
-      const d = new Date(today.getFullYear(), today.getMonth(), today.getDate()-i);
-      buckets.push({ ymd: localDateStr(d), label: d.getDate() + ' ' + MONTHS_IT[d.getMonth()], income:0, expense:0 });
-    }
-    transactions.forEach(t=>{
-      if (t.type === 'investment') return;
-      const b = buckets.find(b=>b.ymd===t.date);
-      if (!b) return;
-      const amt = convert(t.amount, t.currency, targetCur);
-      if (t.type === 'income') b.income += amt; else b.expense += amt;
-    });
-    return buckets;
-  }
-
   // ---------- PORTFOLIO (INVESTIMENTI) ----------
   function getInvestments(){
     return transactions.filter(t=>t.type==='investment');
@@ -1546,24 +1540,38 @@
     return total / Math.max(1, elapsedDays);
   }
 
-  // Spesa media al giorno su tutto il periodo tracciato (dalla prima
-  // transazione registrata, di qualsiasi tipo, fino a oggi).
-  function avgDailySpendAllTime(cur){
-    if (transactions.length === 0) return null;
-    const allExpenses = transactions.filter(t=>t.type==='expense');
-    if (allExpenses.length === 0) return null;
-    const minDate = transactions.reduce((min,t)=> t.date < min ? t.date : min, transactions[0].date);
-    const start = new Date(minDate + 'T00:00:00');
-    const today = new Date();
-    const daySpan = Math.round((today - start) / 86400000) + 1;
-    const total = allExpenses.reduce((s,t)=> s + convert(t.amount, t.currency, cur), 0);
-    return total / Math.max(1, daySpan);
+  // Anni con dati (piu' l'anno corrente), dal piu' recente.
+  function statYears(){
+    const ys = new Set([new Date().getFullYear()]);
+    transactions.forEach(t=> ys.add(parseInt(t.date.slice(0,4),10)));
+    return [...ys].sort((a,b)=>b-a);
   }
 
-  // Curiosita' calcolate SEMPRE su tutti i dati registrati ("in assoluto"),
-  // indipendentemente dal mese/periodo sfogliato altrove nell'app.
-  function computeCuriosities(cur){
-    const allExpenses = transactions.filter(t=>t.type==='expense');
+  // Dal primo movimento dell'anno fino a oggi (anno in corso) o al 31/12 (anni passati).
+  function yearBounds(year){
+    const pre = String(year) + '-';
+    let first = null;
+    transactions.forEach(t=>{ if (t.date.startsWith(pre) && (first === null || t.date < first)) first = t.date; });
+    if (!first) return null;
+    const start = new Date(first + 'T00:00:00');
+    const end = year === new Date().getFullYear() ? new Date() : new Date(year, 11, 31);
+    return {start, end, days: Math.max(1, Math.round((end - start)/86400000) + 1)};
+  }
+
+  // Spesa media al giorno nell'anno scelto.
+  function avgDailySpendForYear(cur, year){
+    const yb = yearBounds(year);
+    if (!yb) return null;
+    const pre = String(year) + '-';
+    const total = transactions.filter(t=>t.type==='expense' && t.date.startsWith(pre))
+      .reduce((s,t)=> s + convert(t.amount, t.currency, cur), 0);
+    return total > 0 ? total / yb.days : null;
+  }
+
+  // Curiosita' calcolate sull'anno scelto nella sezione Statistiche.
+  function computeCuriosities(cur, year){
+    const yb = yearBounds(year);
+    const allExpenses = transactions.filter(t=>t.type==='expense' && t.date.startsWith(year + '-'));
     if (allExpenses.length === 0) return [];
     const items = [];
 
@@ -1600,9 +1608,8 @@
 
     // 4. Giorno della settimana in cui si spende di piu' IN MEDIA, calcolata
     // sull'intero arco temporale tracciato (non solo sui giorni con spese).
-    const minDate = transactions.reduce((min,t)=> t.date < min ? t.date : min, transactions[0].date);
-    const start = new Date(minDate + 'T00:00:00');
-    const today = new Date();
+    const start = yb.start;
+    const today = yb.end;
     const dayCount = [0,0,0,0,0,0,0];
     for (let d = new Date(start); d <= today; d.setDate(d.getDate()+1)){
       dayCount[d.getDay()]++;
@@ -1626,49 +1633,35 @@
     return items;
   }
 
-  // Statistiche per categoria di spesa, sul periodo selezionato (mese o totale).
+  // Statistiche per categoria di spesa, sull'anno scelto.
   function computeCategoryStats(cur){
-    const allExp = transactions.filter(t=>t.type==='expense');
-    const monthMode = periodMode === 'month';
-    const ym = localYmStr(viewMonth);
-    const prevYm = localYmStr(new Date(viewMonth.getFullYear(), viewMonth.getMonth()-1, 1));
-    const inPeriod = monthMode ? allExp.filter(t=>t.date.slice(0,7)===ym) : allExp;
-    const periodTotal = inPeriod.reduce((s,t)=> s + convert(t.amount,t.currency,cur), 0);
-
-    // giorni del periodo per la media giornaliera
-    let days;
-    if (monthMode){
-      days = isCurrentMonth(viewMonth) ? new Date().getDate() : daysInMonth(viewMonth);
-    } else {
-      const minDate = transactions.reduce((m,t)=> t.date < m ? t.date : m, transactions[0] ? transactions[0].date : localDateStr(new Date()));
-      days = Math.max(1, Math.round((new Date() - new Date(minDate+'T00:00:00'))/86400000)+1);
-    }
+    const pre = statYear + '-';
+    const yb = yearBounds(statYear);
+    const inYear = transactions.filter(t=>t.type==='expense' && t.date.startsWith(pre));
+    const yearTotal = inYear.reduce((s,t)=> s + convert(t.amount,t.currency,cur), 0);
+    const days = yb ? yb.days : 1;
+    const activeMonths = new Set(inYear.map(t=>t.date.slice(0,7))).size || 1;
 
     const byCat = {};
-    allExp.forEach(t=>{ (byCat[t.category] = byCat[t.category] || []).push(t); });
-    const ids = new Set(inPeriod.map(t=>t.category));
+    inYear.forEach(t=>{ (byCat[t.category] = byCat[t.category] || []).push(t); });
 
-    return Array.from(ids).map(id=>{
+    return Object.keys(byCat).map(id=>{
       const c = catById(id) || FALLBACK_CAT;
-      const mine = inPeriod.filter(t=>t.category===id);
+      const mine = byCat[id];
       const total = mine.reduce((s,t)=> s + convert(t.amount,t.currency,cur), 0);
       let max = mine[0];
       mine.forEach(t=>{ if (convert(t.amount,t.currency,cur) > convert(max.amount,max.currency,cur)) max = t; });
-      // totali mensili di questa categoria (su tutta la storia)
       const monthly = {};
-      (byCat[id]||[]).forEach(t=>{ const k=t.date.slice(0,7); monthly[k]=(monthly[k]||0)+convert(t.amount,t.currency,cur); });
-      const monthKeys = Object.keys(monthly);
+      mine.forEach(t=>{ const k=t.date.slice(0,7); monthly[k]=(monthly[k]||0)+convert(t.amount,t.currency,cur); });
       let topKey = null;
-      monthKeys.forEach(k=>{ if (topKey===null || monthly[k] > monthly[topKey]) topKey = k; });
-      const monthlyAvg = monthKeys.length ? monthKeys.reduce((s,k)=>s+monthly[k],0)/monthKeys.length : 0;
+      Object.keys(monthly).forEach(k=>{ if (topKey===null || monthly[k] > monthly[topKey]) topKey = k; });
       return {
         id, label:c.label, icon:c.icon, color:c.color,
-        total, share: periodTotal>0 ? total/periodTotal*100 : 0,
+        total, share: yearTotal>0 ? total/yearTotal*100 : 0,
         count: mine.length, avgTxn: total/mine.length,
         maxAmt: convert(max.amount,max.currency,cur), maxDate: max.date,
-        perDay: total/days,
-        prev: monthMode ? (monthly[prevYm]||0) : null,
-        monthlyAvg, topKey, topVal: topKey ? monthly[topKey] : 0
+        perDay: total/days, monthlyAvg: total/activeMonths,
+        topKey, topVal: topKey ? monthly[topKey] : 0
       };
     }).sort((a,b)=>b.total-a.total);
   }
@@ -1678,9 +1671,7 @@
   function renderCategoryStats(cur){
     const list = $('catStatsList'), empty = $('catStatsEmpty');
     const stats = computeCategoryStats(cur);
-    $('catStatsSub').textContent = periodMode === 'month'
-      ? 'Dettaglio di ' + monthLabel(viewMonth).toLowerCase() + ' · tocca una categoria per aprirla'
-      : 'Dettaglio su tutto il periodo · tocca una categoria per aprirla';
+    $('catStatsSub').textContent = 'Dettaglio del ' + statYear + ' · tocca una categoria per aprirla';
     if (stats.length === 0){
       empty.style.display = 'block';
       list.innerHTML = '';
@@ -1689,16 +1680,7 @@
     empty.style.display = 'none';
     const mask = v => hideBalance ? '••••' : v;
     list.innerHTML = stats.map(st=>{
-      let cmp;
-      if (st.prev !== null){
-        if (st.prev === 0) cmp = 'Nessuna spesa il mese prima';
-        else {
-          const d = (st.total - st.prev)/st.prev*100;
-          cmp = (d>=0?'+':'−') + Math.abs(d).toFixed(0) + '% rispetto al mese prima';
-        }
-      } else {
-        cmp = 'Media mensile ' + fmt(st.monthlyAvg, cur);
-      }
+      const cmp = fmt(st.monthlyAvg, cur);
       const topLabel = st.topKey ? monthLabel(new Date(st.topKey+'-01T00:00:00')) + ' (' + fmt(st.topVal,cur) + ')' : '—';
       return `
       <details class="catstat" data-cs="${st.id}" ${openCatStats.has(st.id)?'open':''}>
@@ -1715,12 +1697,19 @@
           <div class="catstat-cell"><div class="k">Media per spesa</div><div class="v">${mask(fmt(st.avgTxn,cur))}</div></div>
           <div class="catstat-cell"><div class="k">Media al giorno</div><div class="v">${mask(fmt(st.perDay,cur))}</div></div>
           <div class="catstat-cell"><div class="k">Spesa più grande</div><div class="v">${mask(fmt(st.maxAmt,cur))}</div><div class="k">${fmtDate(st.maxDate)}</div></div>
-          <div class="catstat-cell"><div class="k">Confronto</div><div class="v">${mask(cmp)}</div></div>
-          <div class="catstat-cell" style="grid-column:1/-1;"><div class="k">Mese più alto di sempre</div><div class="v">${mask(topLabel)}</div></div>
+          <div class="catstat-cell"><div class="k">Media al mese</div><div class="v">${mask(cmp)}</div></div>
+          <div class="catstat-cell" style="grid-column:1/-1;"><div class="k">Mese più alto dell'anno</div><div class="v">${mask(topLabel)}</div></div>
         </div>
       </details>`;
     }).join('');
   }
+
+  $('statYearToggle').addEventListener('click', (e)=>{
+    const b = e.target.closest('[data-sy]');
+    if (!b) return;
+    statYear = parseInt(b.dataset.sy,10);
+    renderStatistics(settings.currency);
+  });
 
   document.addEventListener('toggle', (e)=>{
     const d = e.target;
@@ -1758,12 +1747,14 @@
   function renderGoals(cur){
     // Gli obiettivi sono mensili: in vista "Mensile" seguono il mese sfogliato,
     // in vista "Totale" mostrano il mese in corso.
-    const md = periodMode === 'month' ? viewMonth : new Date();
+    const md = goalMonth;
     const ym = localYmStr(md);
     const inProgress = isCurrentMonth(md);
     const fl = monthFlows(ym, cur);
+    $('goalsMonthLabel').textContent = monthLabel(md);
+    $('goalsNextBtn').disabled = inProgress;
+    $('goalsNextBtn').style.opacity = inProgress ? 0.3 : 1;
     const ids = Object.keys(goals);
-    $('goalsSub').textContent = 'Limiti e obiettivi mensili · ' + monthLabel(md);
     $('goalsEmpty').style.display = ids.length === 0 ? 'block' : 'none';
     const mask = v => hideBalance ? '••••' : v;
 
@@ -1856,6 +1847,16 @@
     }catch(e){ console.error(e); }
   }
 
+  $('goalsPrevBtn').addEventListener('click', ()=>{
+    goalMonth = new Date(goalMonth.getFullYear(), goalMonth.getMonth()-1, 1);
+    renderGoals(settings.currency);
+  });
+  $('goalsNextBtn').addEventListener('click', ()=>{
+    if (isCurrentMonth(goalMonth)) return;
+    goalMonth = new Date(goalMonth.getFullYear(), goalMonth.getMonth()+1, 1);
+    renderGoals(settings.currency);
+  });
+
   function buildGoalGrid(){
     const grid = $('goalCatGrid');
     const tile = (id, icon, label)=>{
@@ -1927,33 +1928,32 @@
     if (row) openGoalSheet(row.dataset.goal);
   });
 
-  // ---------- ANDAMENTO PER CATEGORIA (grafico a linee) ----------
+  // ---------- ANDAMENTO: un solo grafico a linee con menu a tendina ----------
   function mondayStr(ds){
     const d = new Date(ds + 'T00:00:00');
     const diff = (d.getDay() + 6) % 7;
     return localDateStr(new Date(d.getFullYear(), d.getMonth(), d.getDate() - diff));
   }
 
-  function lineBuckets(){
+  function trendBuckets(){
     const now = new Date();
     const out = [];
     let keyOf, note, sub;
-    if (lineGran === 'day'){
+    if (trendGran === 'day'){
       for (let i=29;i>=0;i--){
         const d = new Date(now.getFullYear(), now.getMonth(), now.getDate()-i);
         out.push({key:localDateStr(d), label:d.getDate()+' '+MONTHS_IT[d.getMonth()]});
       }
-      keyOf = t=>t.date; sub = 'ultimi 30 giorni'; note = 'Il punto tratteggiato finale è oggi, giornata ancora in corso.';
-    } else if (lineGran === 'week'){
+      keyOf = t=>t.date; sub = 'ultimi 30 giorni'; note = "L'ultimo tratto tratteggiato è oggi, giornata ancora in corso.";
+    } else if (trendGran === 'week'){
       const diff = (now.getDay()+6)%7;
       const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate()-diff);
       for (let i=11;i>=0;i--){
         const d = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate()-i*7);
         out.push({key:localDateStr(d), label:d.getDate()+' '+MONTHS_IT[d.getMonth()]});
       }
-      keyOf = t=>mondayStr(t.date); sub = 'ultime 12 settimane'; note = 'Il tratto tratteggiato finale è la settimana in corso, ancora incompleta.';
+      keyOf = t=>mondayStr(t.date); sub = 'ultime 12 settimane'; note = "L'ultimo tratto tratteggiato è la settimana in corso, ancora incompleta.";
     } else {
-      // dal primo mese con dati fino a oggi (minimo 6, massimo 24 mesi)
       let first = now.getFullYear()*12 + now.getMonth();
       transactions.forEach(t=>{
         const m = parseInt(t.date.slice(0,4),10)*12 + parseInt(t.date.slice(5,7),10) - 1;
@@ -1964,79 +1964,105 @@
         const d = new Date(now.getFullYear(), now.getMonth()-i, 1);
         out.push({key:localYmStr(d), label:MONTHS_IT[d.getMonth()]+" '"+String(d.getFullYear()).slice(2)});
       }
-      keyOf = t=>t.date.slice(0,7); sub = span + ' mesi'; note = 'Il tratto tratteggiato finale è il mese in corso, ancora incompleto.';
+      keyOf = t=>t.date.slice(0,7); sub = 'ultimi ' + span + ' mesi'; note = "L'ultimo tratto tratteggiato è il mese in corso, ancora incompleto.";
     }
     return {buckets:out, keyOf, note, sub};
   }
 
-  function renderCategoryLine(cur){
-    const list = categories[lineType];
-    const {buckets, keyOf, note, sub} = lineBuckets();
-    const idx = {}; buckets.forEach((b,i)=> idx[b.key]=i);
+  // Voci scegliibili nel menu: totali + categorie di spesa + categorie di entrata.
+  function trendSeriesList(){
+    return {
+      totals:[
+        {key:'t:income',  label:'Entrate', color:'#6FAE8B'},
+        {key:'t:expense', label:'Uscite',  color:'#E2725B'},
+        {key:'t:balance', label:'Saldo',   color:'#E3B23C', dash:[2,3]},
+      ],
+      exp: categories.expense.map(c=>({key:'e:'+c.id, label:c.icon+' '+c.label, short:c.label, color:c.color})),
+      inc: categories.income.map(c=>({key:'i:'+c.id, label:c.icon+' '+c.label, short:c.label+' (entrata)', color:c.color, dash:[5,3]})),
+    };
+  }
 
-    // somme per categoria e per bucket
-    const sums = {}; const total = new Array(buckets.length).fill(0);
+  function saveTrendSel(){
+    try{ localStorage.setItem('trendSel', JSON.stringify([...trendSel])); }catch(e){}
+  }
+
+  function buildTrendMenu(){
+    const L = trendSeriesList();
+    const row = (it)=>`<label class="dd-row"><input type="checkbox" data-s="${it.key}" ${trendSel.has(it.key)?'checked':''}><span class="dd-dot" style="background:${it.color}"></span><span>${it.label}</span></label>`;
+    $('trendDdPanel').innerHTML =
+      '<div class="dd-group">Totali</div>' + L.totals.map(row).join('') +
+      '<div class="dd-group">Uscite per categoria</div>' + L.exp.map(row).join('') +
+      '<div class="dd-group">Entrate per categoria</div>' + L.inc.map(row).join('') +
+      '<div class="dd-foot"><button type="button" class="manage-link" id="trendClear">Azzera</button><button type="button" class="manage-link" id="trendClose">Fatto</button></div>';
+  }
+
+  function updateTrendDdLabel(){
+    const L = trendSeriesList();
+    const all = [...L.totals, ...L.exp, ...L.inc];
+    const names = all.filter(it=>trendSel.has(it.key)).map(it=> (it.short || it.label));
+    let txt;
+    if (names.length === 0) txt = 'Scegli cosa mostrare';
+    else if (names.length <= 2) txt = names.join(' · ');
+    else txt = names[0] + ' · ' + names[1] + ' +' + (names.length-2);
+    $('trendDdLabel').textContent = txt;
+  }
+
+  function renderTrendLine(cur){
+    const {buckets, keyOf, note, sub} = trendBuckets();
+    const n = buckets.length;
+    const idx = {}; buckets.forEach((b,i)=> idx[b.key]=i);
+    const zero = ()=> new Array(n).fill(0);
+    const incT = zero(), expT = zero(), eCat = {}, iCat = {};
     transactions.forEach(t=>{
-      if (t.type !== lineType) return;
+      if (t.type !== 'expense' && t.type !== 'income') return;
       const i = idx[keyOf(t)];
       if (i === undefined) return;
       const v = convert(t.amount, t.currency, cur);
-      (sums[t.category] = sums[t.category] || new Array(buckets.length).fill(0))[i] += v;
-      total[i] += v;
+      if (t.type === 'expense'){ expT[i] += v; (eCat[t.category] = eCat[t.category] || zero())[i] += v; }
+      else { incT[i] += v; (iCat[t.category] = iCat[t.category] || zero())[i] += v; }
     });
+    const balT = incT.map((v,i)=> v - expT[i]);
 
-    // selezione iniziale automatica: le 3 categorie piu' pesanti del periodo
-    if (lineSel[lineType] === null){
-      const top = Object.keys(sums).sort((a,b)=> sums[b].reduce((x,y)=>x+y,0) - sums[a].reduce((x,y)=>x+y,0)).slice(0,3);
-      if (top.length) lineSel[lineType] = new Set(top);
-    }
-    const sel = lineSel[lineType] || new Set();
+    const L = trendSeriesList();
+    const data = {'t:income':incT, 't:expense':expT, 't:balance':balT};
+    categories.expense.forEach(c=> data['e:'+c.id] = eCat[c.id] || zero());
+    categories.income.forEach(c=> data['i:'+c.id] = iCat[c.id] || zero());
 
-    $('lineSub').textContent = (lineType==='expense' ? 'Spese' : 'Entrate') + ' per categoria, ' + sub;
-    $('lineNote').textContent = note;
+    $('trendSub').textContent = 'Andamento nel tempo · ' + sub;
+    $('trendNote').textContent = note;
+    updateTrendDdLabel();
 
-    // chip: Totale + categorie
-    const chips = [{id:LINE_TOTAL, label:'Σ Totale', color:'#F4EFE3'}].concat(list.map(c=>({id:c.id, label:c.icon+' '+c.label, color:c.color})));
-    $('lineChips').innerHTML = chips.map(c=>{
-      const on = sel.has(c.id);
-      const st = on ? `background:${hexToRgba(c.color,0.2)}; border-color:${c.color}; color:var(--text);` : '';
-      return `<button type="button" class="line-chip" data-lc="${c.id}" style="${st}">${c.label}</button>`;
-    }).join('');
+    const chosen = [...L.totals, ...L.exp, ...L.inc].filter(it=> trendSel.has(it.key));
+    const datasets = chosen.map(it=>({
+      label: it.short || it.label,
+      data: data[it.key],
+      borderColor: it.color, backgroundColor: hexToRgba(it.color,0.15),
+      borderWidth:2.5, tension:0.3,
+      borderDash: it.dash,
+      pointRadius: trendGran==='day' ? 0 : 3, pointHoverRadius:5, pointBackgroundColor: it.color,
+      segment:{ borderDash: ctx => ctx.p1DataIndex === n-1 ? [5,4] : undefined }
+    }));
 
-    const datasets = [];
-    chips.forEach(c=>{
-      if (!sel.has(c.id)) return;
-      const data = c.id === LINE_TOTAL ? total : (sums[c.id] || new Array(buckets.length).fill(0));
-      const n = data.length;
-      datasets.push({
-        label: c.id === LINE_TOTAL ? 'Totale' : c.label.replace(/^\S+\s/, ''),
-        data, borderColor:c.color, backgroundColor:hexToRgba(c.color,0.15),
-        borderWidth:2.5, tension:0.3,
-        borderDash: c.id === LINE_TOTAL ? [2,3] : undefined,
-        pointRadius: lineGran==='day' ? 0 : 3, pointHoverRadius:5, pointBackgroundColor:c.color,
-        segment:{ borderDash: ctx => ctx.p1DataIndex === n-1 ? [5,4] : undefined }
-      });
-    });
-
-    if (lineChart){ lineChart.destroy(); lineChart = null; }
+    if (trendChart){ trendChart.destroy(); trendChart = null; }
     const empty = datasets.length === 0;
-    $('lineEmpty').style.display = empty ? 'block' : 'none';
-    $('lineWrap').style.display = empty ? 'none' : 'block';
+    $('trendEmpty').style.display = empty ? 'block' : 'none';
+    $('trendWrap').style.display = empty ? 'none' : 'block';
+    $('trendNote').style.display = empty ? 'none' : 'block';
     if (empty) return;
 
-    lineChart = new Chart($('lineChart').getContext('2d'), {
+    trendChart = new Chart($('trendChart').getContext('2d'), {
       type:'line',
       data:{ labels: buckets.map(b=>b.label), datasets },
       options:{
         responsive:true, maintainAspectRatio:false,
         interaction:{ mode:'index', intersect:false },
         plugins:{
-          legend:{ display:false },
+          legend:{ display: datasets.length > 1, position:'bottom', labels:{ color:'#94A0C2', font:{family:'Inter', size:11.5}, boxWidth:9, boxHeight:9, padding:12, usePointStyle:true } },
           tooltip:{ itemSort:(a,b)=> b.parsed.y - a.parsed.y, callbacks:{ label:(c)=> ' ' + c.dataset.label + ': ' + fmt(c.parsed.y, cur) } }
         },
         scales:{
-          x:{ grid:{display:false}, ticks:{color:'#94A0C2', font:{family:'Space Mono', size:10.5}, maxRotation:0, autoSkip:true, maxTicksLimit: lineGran==='month' ? 6 : 7 } },
-          y:{ beginAtZero:true, grid:{color:'rgba(244,239,227,0.08)'}, ticks:{color:'#94A0C2', font:{size:10.5}, maxTicksLimit:5,
+          x:{ grid:{display:false}, ticks:{color:'#94A0C2', font:{family:'Space Mono', size:10.5}, maxRotation:0, autoSkip:true, maxTicksLimit: trendGran==='month' ? 6 : 7 } },
+          y:{ grid:{color:'rgba(244,239,227,0.08)'}, ticks:{color:'#94A0C2', font:{size:10.5}, maxTicksLimit:5,
                 callback:(v)=> ((CURRENCY_META[cur]&&CURRENCY_META[cur].symbol)||cur) + v } }
         },
         animation:{ duration:350 }
@@ -2044,101 +2070,41 @@
     });
   }
 
-  $('lineChips').addEventListener('click', (e)=>{
-    const b = e.target.closest('[data-lc]');
-    if (!b) return;
-    const set = lineSel[lineType] || (lineSel[lineType] = new Set());
-    const id = b.dataset.lc;
-    if (set.has(id)) set.delete(id); else set.add(id);
-    renderCategoryLine(settings.currency);
-  });
-  $('lineAllBtn').addEventListener('click', ()=>{
-    lineSel[lineType] = new Set(categories[lineType].map(c=>c.id));
-    renderCategoryLine(settings.currency);
-  });
-  $('lineNoneBtn').addEventListener('click', ()=>{
-    lineSel[lineType] = new Set();
-    renderCategoryLine(settings.currency);
-  });
-  document.querySelectorAll('#lineTypeToggle .mini-chip').forEach(btn=>{
-    btn.addEventListener('click', ()=>{
-      lineType = btn.dataset.ltype;
-      document.querySelectorAll('#lineTypeToggle .mini-chip').forEach(b=> b.classList.toggle('active', b===btn));
-      renderCategoryLine(settings.currency);
-    });
-  });
-  document.querySelectorAll('#lineGranToggle .mini-chip').forEach(btn=>{
-    btn.addEventListener('click', ()=>{
-      lineGran = btn.dataset.lgran;
-      document.querySelectorAll('#lineGranToggle .mini-chip').forEach(b=> b.classList.toggle('active', b===btn));
-      renderCategoryLine(settings.currency);
-    });
-  });
-
-  // ---------- RIEPILOGO ANNUALE ----------
-  function yearMonthly(year, cur){
-    const rows = Array.from({length:12}, ()=>({income:0, expense:0, has:false}));
-    const pre = String(year) + '-';
-    transactions.forEach(t=>{
-      if (t.type === 'investment' || !t.date.startsWith(pre)) return;
-      const m = parseInt(t.date.slice(5,7),10) - 1;
-      const v = convert(t.amount, t.currency, cur);
-      if (t.type === 'income') rows[m].income += v; else rows[m].expense += v;
-      rows[m].has = true;
-    });
-    return rows;
+  function closeTrendMenu(){
+    $('trendDdPanel').classList.remove('open');
+    $('trendDdBtn').setAttribute('aria-expanded','false');
   }
-
-  function renderAnnual(cur){
-    const nowY = new Date().getFullYear();
-    let minY = nowY;
-    transactions.forEach(t=>{ const y = parseInt(t.date.slice(0,4),10); if (y < minY) minY = y; });
-    annualYear = Math.max(minY, Math.min(nowY, annualYear));
-    $('prevYearBtn').disabled = annualYear <= minY;
-    $('nextYearBtn').disabled = annualYear >= nowY;
-    $('prevYearBtn').style.opacity = annualYear <= minY ? 0.3 : 1;
-    $('nextYearBtn').style.opacity = annualYear >= nowY ? 0.3 : 1;
-    $('yearLabel').textContent = annualYear;
-
-    const rows = yearMonthly(annualYear, cur);
-    const prev = yearMonthly(annualYear - 1, cur);
-    const prevHas = prev.some(r=>r.has);
-    const mask = v => hideBalance ? '•••' : v;
-    const num = v => new Intl.NumberFormat('it-IT',{maximumFractionDigits:0, useGrouping:'always'}).format(Math.round(v));
-    const delta = (a, b)=> (a > 0 && b > 0) ? ((a-b)/b*100) : null;
-    const dTxt = d => d === null ? '—' : `<span style="color:${d>0?'var(--coral)':'var(--sage)'}">${d>0?'+':'−'}${Math.abs(d).toFixed(0)}%</span>`;
-
-    // mese migliore / peggiore per saldo (solo mesi con dati, se ce ne sono almeno 3)
-    const withData = rows.map((r,i)=>({i, bal:r.income-r.expense})).filter(x=>rows[x.i].has);
-    let best = -1, worst = -1;
-    if (withData.length >= 3){
-      best = withData.reduce((a,b)=> b.bal > a.bal ? b : a).i;
-      worst = withData.reduce((a,b)=> b.bal < a.bal ? b : a).i;
+  $('trendDdBtn').addEventListener('click', (e)=>{
+    e.stopPropagation();
+    const panel = $('trendDdPanel');
+    if (panel.classList.contains('open')){ closeTrendMenu(); return; }
+    buildTrendMenu();
+    panel.classList.add('open');
+    $('trendDdBtn').setAttribute('aria-expanded','true');
+  });
+  $('trendDdPanel').addEventListener('click', (e)=>{
+    e.stopPropagation();
+    if (e.target.id === 'trendClose'){ closeTrendMenu(); return; }
+    if (e.target.id === 'trendClear'){
+      trendSel = new Set(); saveTrendSel(); buildTrendMenu(); renderTrendLine(settings.currency);
     }
-
-    let tInc = 0, tExp = 0, tPrevSame = 0, tExpSame = 0;
-    const body = rows.map((r,i)=>{
-      if (!r.has) return `<tr><td>${MONTHS_IT[i].charAt(0).toUpperCase()+MONTHS_IT[i].slice(1)}</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>`;
-      tInc += r.income; tExp += r.expense;
-      if (prev[i].has){ tPrevSame += prev[i].expense; tExpSame += r.expense; }
-      const bal = r.income - r.expense;
-      const cls = i === best ? 'best' : (i === worst ? 'worst' : '');
-      return `<tr class="${cls}"><td>${MONTHS_IT[i].charAt(0).toUpperCase()+MONTHS_IT[i].slice(1)}</td>
-        <td style="color:var(--sage)">${mask(num(r.income))}</td>
-        <td style="color:var(--coral)">${mask(num(r.expense))}</td>
-        <td style="color:${bal>=0?'var(--sage)':'var(--coral)'}">${mask((bal>=0?'+':'−')+num(Math.abs(bal)))}</td>
-        <td>${prevHas ? dTxt(delta(r.expense, prev[i].expense)) : '—'}</td></tr>`;
-    }).join('');
-    const tBal = tInc - tExp;
-    $('yearTable').innerHTML = `<thead><tr><th>Mese</th><th>Entrate</th><th>Uscite</th><th>Saldo</th><th>vs ${annualYear-1}</th></tr></thead><tbody>${body}
-      <tr class="total"><td>Totale</td><td style="color:var(--sage)">${mask(num(tInc))}</td><td style="color:var(--coral)">${mask(num(tExp))}</td>
-      <td style="color:${tBal>=0?'var(--sage)':'var(--coral)'}">${mask((tBal>=0?'+':'−')+num(Math.abs(tBal)))}</td>
-      <td>${prevHas ? dTxt(delta(tExpSame, tPrevSame)) : '—'}</td></tr></tbody>`;
-    const sym = (CURRENCY_META[cur] && CURRENCY_META[cur].symbol) || cur;
-    $('yearNote').textContent = 'Importi in ' + sym + ' arrotondati. ★ mese col saldo migliore, ▲ peggiore. Il confronto sulle uscite usa solo i mesi presenti in entrambi gli anni.';
-  }
-  $('prevYearBtn').addEventListener('click', ()=>{ annualYear--; renderAnnual(settings.currency); });
-  $('nextYearBtn').addEventListener('click', ()=>{ annualYear++; renderAnnual(settings.currency); });
+  });
+  $('trendDdPanel').addEventListener('change', (e)=>{
+    const cb = e.target.closest('input[data-s]');
+    if (!cb) return;
+    if (cb.checked) trendSel.add(cb.dataset.s); else trendSel.delete(cb.dataset.s);
+    saveTrendSel();
+    renderTrendLine(settings.currency);
+  });
+  document.addEventListener('click', (e)=>{ if (!e.target.closest('#trendDd')) closeTrendMenu(); });
+  document.addEventListener('keydown', (e)=>{ if (e.key === 'Escape') closeTrendMenu(); });
+  document.querySelectorAll('#trendGranToggle .seg-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      trendGran = btn.dataset.gran;
+      document.querySelectorAll('#trendGranToggle .seg-btn').forEach(b=> b.classList.toggle('active', b===btn));
+      renderTrendLine(settings.currency);
+    });
+  });
 
   // ---------- BACKUP ----------
   function downloadFile(name, mime, text){
@@ -2224,21 +2190,37 @@
     transactions.forEach(t=>{ if (!t.type) t.type = 'expense'; });
     try{ localStorage.setItem(IMPORT_FLAG, 'done'); }catch(err){}
     await persistTransactions(); await persistCategories(); persistGoals(); await persistSettings();
+    await mergeDuplicateCategories();
     hideBalance = settings.hideBalance; applyHideBalanceUI();
     render();
     showToast(replace ? 'Backup ripristinato' : 'Backup unito ai tuoi dati');
   });
 
   function renderStatistics(cur){
+    const years = statYears();
+    if (!years.includes(statYear)) statYear = years[0];
+    $('statYearToggle').innerHTML = years.map(y=>`<button type="button" class="mini-chip${y===statYear?' active':''}" data-sy="${y}">${y}</button>`).join('');
+    $('statsSub').textContent = 'Spesa media e curiosità del ' + statYear;
     renderCategoryStats(cur);
-    $('avgMonthLabel').textContent = 'In ' + monthLabel(viewMonth).toLowerCase();
-    const avgMonth = avgDailySpendForMonth(cur, viewMonth);
+
+    // Mese di riferimento per la media: quello in corso per l'anno corrente,
+    // altrimenti l'ultimo mese con spese di quell'anno.
+    let md;
+    if (statYear === new Date().getFullYear()) md = new Date();
+    else {
+      let last = null;
+      transactions.forEach(t=>{ if (t.type==='expense' && t.date.startsWith(statYear+'-') && (last===null || t.date>last)) last = t.date; });
+      md = last ? new Date(parseInt(last.slice(0,4),10), parseInt(last.slice(5,7),10)-1, 1) : new Date(statYear, 11, 1);
+    }
+    $('avgMonthLabel').textContent = 'In ' + monthLabel(md).toLowerCase();
+    const avgMonth = avgDailySpendForMonth(cur, md);
     $('avgMonthValue').textContent = hideBalance ? '••••' : (avgMonth == null ? '—' : fmt(avgMonth, cur) + '/g');
 
-    const avgAll = avgDailySpendAllTime(cur);
-    $('avgAllValue').textContent = hideBalance ? '••••' : (avgAll == null ? '—' : fmt(avgAll, cur) + '/g');
+    $('avgYearLabel').textContent = 'Nel ' + statYear;
+    const avgYear = avgDailySpendForYear(cur, statYear);
+    $('avgYearValue').textContent = hideBalance ? '••••' : (avgYear == null ? '—' : fmt(avgYear, cur) + '/g');
 
-    const curios = computeCuriosities(cur);
+    const curios = computeCuriosities(cur, statYear);
     const empty = $('curioEmpty');
     const list = $('curioList');
     if (curios.length === 0){
@@ -2316,10 +2298,8 @@
     renderCategoryChart(filtered, cur);
     renderIncomeChart(filtered, cur);
     renderGoals(cur);
-    renderAnnual(cur);
     renderBackupStatus();
-    renderTrendChart(cur);
-    renderCategoryLine(cur);
+    renderTrendLine(cur);
     renderStatistics(cur);
     $('removeImportBtn').style.display = transactions.some(t=>String(t.id).startsWith('imp1-')) ? 'inline-block' : 'none';
     renderTransactions(filtered, cur);
@@ -2327,7 +2307,17 @@
   }
 
   function renderCategoryChart(filtered, cur){
-    const breakdown = categoryBreakdown(filtered, cur);
+    const full = categoryBreakdown(filtered, cur);
+    // Vista "Totale": solo le 5 categorie piu' pesanti. Vista mensile: lista completa.
+    const top5 = periodMode === 'all';
+    const breakdown = top5 ? full.slice(0, 5) : full;
+    $('categorySub').textContent = top5 ? 'Le 5 categorie in cui hai speso di più' : 'Suddivisione delle spese nel periodo selezionato';
+    const note = $('top5Note');
+    if (top5 && full.length > 5){
+      const share = breakdown.reduce((sum,b)=>sum+b.pct,0);
+      note.textContent = 'Prime 5 categorie su ' + full.length + ' · ' + share.toFixed(0) + '% delle spese totali';
+      note.style.display = 'block';
+    } else note.style.display = 'none';
     const empty = $('categoryEmpty');
     const row = $('donutRow');
     if (breakdown.length === 0){
@@ -2340,7 +2330,7 @@
     row.style.display = 'flex';
 
     const ctx = document.getElementById('donutChart').getContext('2d');
-    const total = breakdown.reduce((s,b)=>s+b.amount,0);
+    const total = full.reduce((s,b)=>s+b.amount,0);
     const data = {
       labels: breakdown.map(b=>b.label),
       datasets: [{
@@ -2435,72 +2425,6 @@
       </div>
     `).join('');
   }
-
-  // Colora l'ultima barra (il periodo piu' recente: oggi / questa settimana /
-  // questo mese) con opacita' ridotta, perche' e' l'unico bucket ancora "in
-  // corso" e non va confrontato ad armi pari con i periodi gia' conclusi.
-  function withCurrentBucketMuted(hex, count){
-    const arr = new Array(count).fill(hex);
-    if (count > 0) arr[count-1] = hexToRgba(hex, 0.45);
-    return arr;
-  }
-
-  function renderTrendChart(cur){
-    let trend, subText, noteText;
-    if (trendGranularity === 'day'){
-      trend = dailyTrend(cur, 14);
-      subText = 'Entrate e uscite, ultimi 14 giorni';
-      noteText = 'La giornata di oggi è ancora in corso.';
-    } else if (trendGranularity === 'week'){
-      trend = weeklyTrend(cur, 8);
-      subText = 'Entrate e uscite, ultime 8 settimane';
-      noteText = 'La settimana in corso è ancora incompleta.';
-    } else {
-      trend = monthlyTrend(cur, 6);
-      subText = 'Entrate e uscite, ultimi 6 mesi';
-      noteText = 'Il mese in corso è ancora incompleto.';
-    }
-    $('trendSub').textContent = subText;
-    $('trendNote').textContent = noteText;
-
-    const ctx = document.getElementById('barChart').getContext('2d');
-    const data = {
-      labels: trend.map(t=>t.label),
-      datasets:[
-        { label:'Entrate', data: trend.map(t=>t.income),  backgroundColor: withCurrentBucketMuted('#6FAE8B', trend.length), borderRadius:5, borderSkipped:false, categoryPercentage:0.68, barPercentage:0.9 },
-        { label:'Uscite',  data: trend.map(t=>t.expense), backgroundColor: withCurrentBucketMuted('#E2725B', trend.length), borderRadius:5, borderSkipped:false, categoryPercentage:0.68, barPercentage:0.9 },
-      ]
-    };
-    const options = {
-      responsive:true,
-      maintainAspectRatio:false,
-      plugins:{
-        legend:{ display:true, position:'bottom', labels:{ color:'#94A0C2', font:{family:'Inter', size:12}, boxWidth:10, boxHeight:10, padding:14 } },
-        tooltip:{ callbacks:{ label:(c)=> ' ' + c.dataset.label + ': ' + fmt(c.parsed.y, cur) } }
-      },
-      scales:{
-        x:{ grid:{display:false}, ticks:{color:'#94A0C2', font:{family:'Space Mono', size:10.5}, maxRotation:0, autoSkip:true, maxTicksLimit: trendGranularity==='day' ? 7 : 8 } },
-        y:{ grid:{color:'rgba(244,239,227,0.08)'}, ticks:{color:'#94A0C2', font:{size:10.5}, maxTicksLimit:5,
-              callback:(v)=> ((CURRENCY_META[cur]&&CURRENCY_META[cur].symbol)||cur) + v } }
-      },
-      animation:{ duration:400 }
-    };
-    if (barChart){
-      barChart.data = data;
-      barChart.options = options;
-      barChart.update();
-    } else {
-      barChart = new Chart(ctx, {type:'bar', data, options});
-    }
-  }
-
-  document.querySelectorAll('#trendToggle .mini-chip').forEach(btn=>{
-    btn.addEventListener('click', ()=>{
-      trendGranularity = btn.dataset.gran;
-      document.querySelectorAll('#trendToggle .mini-chip').forEach(b=> b.classList.toggle('active', b===btn));
-      renderTrendChart(settings.currency);
-    });
-  });
 
   function txnRowHtml(t, cur){
     const c = catById(t.category) || FALLBACK_CAT;
@@ -3049,6 +2973,45 @@
   });
 
   // ---------- CATEGORY MANAGEMENT ----------
+  // Chiave "normalizzata" del nome: ignora maiuscole, accenti, simboli e qualche
+  // variante singolare/plurale, cosi' "Viaggio" e "Viaggi" sono la stessa cosa.
+  const CAT_SYNONYMS = {'viaggio':'viaggi', 'sports':'sport'};
+  function catKey(label){
+    const k = String(label).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')
+      .replace(/[^a-z0-9]+/g,' ').trim();
+    return CAT_SYNONYMS[k] || k;
+  }
+
+  // Unisce le categorie doppie (stesso tipo, stesso nome). Le transazioni e gli
+  // obiettivi puntano alla categoria che resta. Restituisce quante ne ha unite.
+  async function mergeDuplicateCategories(){
+    let merged = 0;
+    const txType = {expense:'expense', income:'income', investment:'investment'};
+    ['expense','income','investment'].forEach(type=>{
+      const groups = {};
+      categories[type].forEach(c=>{ (groups[catKey(c.label)] = groups[catKey(c.label)] || []).push(c); });
+      Object.keys(groups).forEach(k=>{
+        const g = groups[k];
+        if (g.length < 2) return;
+        const usage = c => transactions.filter(t=>t.type===txType[type] && t.category===c.id).length;
+        const keep = g.slice().sort((a,b)=> usage(b) - usage(a))[0];
+        if (k === 'viaggi') keep.label = 'Viaggi';
+        g.filter(c=>c!==keep).forEach(dup=>{
+          transactions.forEach(t=>{ if (t.type===txType[type] && t.category===dup.id) t.category = keep.id; });
+          if (type === 'expense' && goals[dup.id]){ if (!goals[keep.id]) goals[keep.id] = goals[dup.id]; delete goals[dup.id]; }
+          const pre = type==='expense' ? 'e:' : (type==='income' ? 'i:' : null);
+          if (pre && trendSel.has(pre+dup.id)){ trendSel.delete(pre+dup.id); trendSel.add(pre+keep.id); }
+          categories[type] = categories[type].filter(c=>c!==dup);
+          merged++;
+        });
+      });
+    });
+    if (merged > 0){
+      await persistTransactions(); await persistCategories(); persistGoals(); saveTrendSel();
+    }
+    return merged;
+  }
+
   function slugify(s){
     return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
       .replace(/[^a-z0-9]+/g,'-').replace(/(^-|-$)/g,'') || 'categoria';
@@ -3125,6 +3088,11 @@
   $('saveCatBtn').addEventListener('click', async ()=>{
     const label = $('catNameInput').value.trim();
     if (!label) return;
+    const dupKey = catKey(label);
+    if (categories[catEditorType].some(c=> c.id !== catEditorId && catKey(c.label) === dupKey)){
+      showToast('Esiste già una categoria con questo nome');
+      return;
+    }
     let newCat = null;
     if (catEditorMode === 'create'){
       newCat = { id: slugify(label) + '-' + Math.random().toString(36).slice(2,6), label, icon: catEditorIcon, color: catEditorColor };
@@ -3186,6 +3154,26 @@
   $('addCatFromManage').addEventListener('click', ()=> openCategoryEditor(manageType, null));
   $('closeManageBtn').addEventListener('click', ()=> closeSheet('manageCatOverlay'));
   $('manageCatOverlay').addEventListener('click', (e)=>{ if (e.target.id==='manageCatOverlay') closeSheet('manageCatOverlay'); });
+
+  // ---------- SCHEDE (navigazione in basso) ----------
+  function applyTab(name){
+    document.body.dataset.tab = name;
+    document.querySelectorAll('.tab-pane').forEach(p=> p.classList.toggle('active', p.dataset.pane === name));
+    document.querySelectorAll('#bottomNav .nav-btn').forEach(b=> b.classList.toggle('active', b.dataset.tab === name));
+  }
+  document.querySelectorAll('#bottomNav .nav-btn').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      applyTab(b.dataset.tab);
+      closeTrendMenu();
+      window.scrollTo(0, 0);
+      render();            // ridisegna i grafici ora che la scheda e' visibile
+    });
+  });
+
+  // ---------- IMPOSTAZIONI / BACKUP ----------
+  $('openSettings').addEventListener('click', ()=>{ renderBackupStatus(); openSheet('settingsOverlay'); });
+  $('closeSettingsBtn').addEventListener('click', ()=> closeSheet('settingsOverlay'));
+  $('settingsOverlay').addEventListener('click', (e)=>{ if (e.target.id === 'settingsOverlay') closeSheet('settingsOverlay'); });
 
   // ---------- PERIOD MODE + MONTH NAVIGATION ----------
   function updateMonthNav(){
