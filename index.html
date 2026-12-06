@@ -273,6 +273,20 @@
   .curio-value{ font-size:14px; font-weight:600; }
   .curio-sub{ font-family:var(--font-mono); font-size:12px; color:var(--text-muted); white-space:nowrap; text-align:right; }
 
+  /* PERIOD RANGE + KPI */
+  .range-host{ margin:0 0 12px; }
+  .range-panel{ background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:12px; }
+  .range-inputs{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px; }
+  .range-inputs label{ font-size:11px; color:var(--text-muted); display:flex; flex-direction:column; gap:4px; }
+  .range-inputs input{ background:var(--surface-2); border:1px solid var(--line); border-radius:12px; padding:10px; color:var(--text); font-size:13.5px; color-scheme:dark; width:100%; }
+  .range-presets{ display:flex; flex-wrap:wrap; gap:6px; }
+  .range-presets .mini-chip{ padding:6px 11px; font-size:11.5px; }
+  .kpi-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .kpi{ background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:13px 14px; min-width:0; }
+  .kpi .k{ font-size:11px; color:var(--text-muted); }
+  .kpi .v{ font-family:var(--font-mono); font-size:17px; font-weight:700; margin-top:5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .kpi .s{ font-size:11px; color:var(--text-muted); margin-top:4px; line-height:1.35; }
+
   /* TABS / NAV / TREND DROPDOWN */
   .topbar-actions{ display:flex; align-items:center; gap:8px; }
   .icon-top-btn{
@@ -319,7 +333,7 @@
   .dd-dot{ width:10px; height:10px; border-radius:50%; flex:none; }
   .dd-foot{ position:sticky; bottom:0; display:flex; justify-content:space-between; padding:10px 14px; background:var(--surface-3); border-top:1px solid var(--line); }
   .seg{ display:flex; background:var(--surface-2); border:1px solid var(--line); border-radius:14px; padding:3px; flex:none; }
-  .seg-btn{ background:none; border:none; color:var(--text-muted); font-size:12.5px; font-weight:600; padding:0 11px; border-radius:11px; }
+  .seg-btn{ background:none; border:none; color:var(--text-muted); font-size:12px; font-weight:600; padding:0 9px; border-radius:11px; }
   .seg-btn.active{ background:var(--gold); color:#1A1200; }
   .trend-card{ padding:14px 10px 10px; }
   .trend-canvas-wrap{ width:100%; height:240px; }
@@ -659,7 +673,9 @@
   <div class="period-toggle" id="periodModeToggle">
     <button type="button" class="chip active" data-mode="month">Mensile</button>
     <button type="button" class="chip" data-mode="all">Totale</button>
+    <button type="button" class="chip" data-mode="range">Periodo</button>
   </div>
+  <div class="range-host" id="homeRangeHost" style="display:none; padding:0 20px;"></div>
   <div class="month-nav" id="monthNav">
     <button type="button" class="month-nav-btn" id="prevMonthBtn" aria-label="Mese precedente">‹</button>
     <span class="month-nav-label" id="monthNavLabel">—</span>
@@ -740,8 +756,10 @@
         <button type="button" class="seg-btn active" data-gran="month">Mesi</button>
         <button type="button" class="seg-btn" data-gran="week">Sett.</button>
         <button type="button" class="seg-btn" data-gran="day">Giorni</button>
+        <button type="button" class="seg-btn" data-gran="range">Periodo</button>
       </div>
     </div>
+    <div class="range-host" id="trendRangeHost" style="display:none;"></div>
     <div class="card trend-card">
       <div class="empty" id="trendEmpty" style="display:none;">
         <span class="glyph">📉</span>
@@ -780,6 +798,7 @@
     <h2 class="section-title">Statistiche</h2>
     <p class="section-sub" id="statsSub">Spesa media e curiosità dell'anno</p>
     <div class="mini-toggle" id="statYearToggle"></div>
+    <div class="range-host" id="statRangeHost" style="display:none;"></div>
     <div class="card">
       <p class="section-sub" style="margin-bottom:6px;">Spesa media al giorno</p>
       <div class="ledger-stats" style="border-top:none; margin-top:0; padding-top:0;">
@@ -793,10 +812,12 @@
         </div>
       </div>
     </div>
+    <h3 class="section-title" style="font-size:16px; margin-top:20px;">Indicatori chiave</h3>
+    <div class="kpi-grid" id="kpiGrid"></div>
     <div class="card" style="margin-top:12px;">
       <div class="empty" id="curioEmpty">
         <span class="glyph">✨</span>
-        Nessuna spesa registrata in questo anno.
+        Nessuna spesa registrata in questo periodo.
       </div>
       <div class="curio-list" id="curioList"></div>
     </div>
@@ -805,7 +826,7 @@
     <div class="card">
       <div class="empty" id="catStatsEmpty">
         <span class="glyph">🗂️</span>
-        Nessuna spesa in questo anno.
+        Nessuna spesa in questo periodo.
       </div>
       <div id="catStatsList"></div>
     </div>
@@ -1149,6 +1170,13 @@
   let trendGran = 'month';         // 'month' | 'week' | 'day'
   let trendSel = new Set(['t:income','t:expense']);
   let statYear = new Date().getFullYear();
+  let statMode = 'year';           // 'year' | 'range'
+  let customRange = (function(){
+    const t = new Date(), f = new Date(t.getFullYear(), t.getMonth(), t.getDate()-29);
+    const two = n => String(n).padStart(2,'0');
+    const ds = d => d.getFullYear() + '-' + two(d.getMonth()+1) + '-' + two(d.getDate());
+    return {from: ds(f), to: ds(t)};
+  })();
   let goalMonth = new Date();
   let goals = {};                  // { idCategoria: {amount, currency} } limite mensile
   let goalPick = null, goalEditing = null;
@@ -1175,11 +1203,16 @@
 
   function fmt(amount, code){
     try{
-      return new Intl.NumberFormat('it-IT', {style:'currency', currency:code}).format(amount);
+      return new Intl.NumberFormat('it-IT', {style:'currency', currency:code, useGrouping:'always'}).format(amount);
     }catch(e){
       const meta = CURRENCY_META[code];
       return (meta ? meta.symbol : code) + ' ' + amount.toFixed(2);
     }
+  }
+
+  function fmtDateY(dstr){
+    const d = new Date(dstr + 'T00:00:00');
+    return d.getDate() + ' ' + MONTHS_IT[d.getMonth()] + ' ' + d.getFullYear();
   }
 
   function fmtDate(dstr){
@@ -1401,6 +1434,7 @@
 
     try{ const g = localStorage.getItem('goals'); goals = g ? JSON.parse(g) : {}; }catch(e){ goals = {}; }
     try{ const ts = localStorage.getItem('trendSel'); if (ts) trendSel = new Set(JSON.parse(ts)); }catch(e){}
+    try{ const cr = JSON.parse(localStorage.getItem('customRange')||'null'); if (cr && cr.from && cr.to && cr.from <= cr.to) customRange = cr; }catch(e){}
     await runBudgetImport();
     const mergedCats = await mergeDuplicateCategories();
     if (mergedCats > 0) setTimeout(()=> showToast('Unite ' + mergedCats + ' categorie doppie'), 1500);
@@ -1432,6 +1466,9 @@
     if (periodMode === 'month'){
       const ym = localYmStr(viewMonth);
       return transactions.filter(t => t.date.slice(0,7) === ym);
+    }
+    if (periodMode === 'range'){
+      return transactions.filter(t => t.date >= customRange.from && t.date <= customRange.to);
     }
     return transactions.slice();
   }
@@ -1547,32 +1584,51 @@
     return [...ys].sort((a,b)=>b-a);
   }
 
-  // Dal primo movimento dell'anno fino a oggi (anno in corso) o al 31/12 (anni passati).
-  function yearBounds(year){
-    const pre = String(year) + '-';
-    let first = null;
-    transactions.forEach(t=>{ if (t.date.startsWith(pre) && (first === null || t.date < first)) first = t.date; });
-    if (!first) return null;
-    const start = new Date(first + 'T00:00:00');
-    const end = year === new Date().getFullYear() ? new Date() : new Date(year, 11, 31);
-    return {start, end, days: Math.max(1, Math.round((end - start)/86400000) + 1)};
+  // ---------- Periodo analizzato nelle Statistiche: un anno oppure un intervallo ----------
+  function statWindow(){
+    if (statMode === 'range') return {from:customRange.from, to:customRange.to, isRange:true};
+    return {from: statYear + '-01-01', to: statYear + '-12-31', isRange:false};
+  }
+  function inWin(t, w){ return t.date >= w.from && t.date <= w.to; }
+
+  function statPeriodText(){
+    return statMode === 'range'
+      ? 'dal ' + fmtDateY(customRange.from) + ' al ' + fmtDateY(customRange.to)
+      : 'del ' + statYear;
   }
 
-  // Spesa media al giorno nell'anno scelto.
-  function avgDailySpendForYear(cur, year){
-    const yb = yearBounds(year);
-    if (!yb) return null;
-    const pre = String(year) + '-';
-    const total = transactions.filter(t=>t.type==='expense' && t.date.startsWith(pre))
+  // Intervallo "vissuto" del periodo: per un anno parte dal primo movimento
+  // dell'anno; per un intervallo scelto a mano parte dalla data scelta. Finisce
+  // al massimo oggi.
+  function windowBounds(w){
+    const todayStr = localDateStr(new Date());
+    const endStr = w.to < todayStr ? w.to : todayStr;
+    let startStr = w.from;
+    if (!w.isRange){
+      let first = null;
+      transactions.forEach(t=>{ if (inWin(t,w) && (first === null || t.date < first)) first = t.date; });
+      if (first === null) return null;
+      startStr = first;
+    }
+    if (startStr > endStr) return null;
+    const start = new Date(startStr + 'T00:00:00'), end = new Date(endStr + 'T00:00:00');
+    return {start, end, startStr, endStr, days: Math.max(1, Math.round((end - start)/86400000) + 1)};
+  }
+
+  // Spesa media al giorno nel periodo scelto.
+  function avgDailySpendForWindow(cur){
+    const w = statWindow(), wb = windowBounds(w);
+    if (!wb) return null;
+    const total = transactions.filter(t=>t.type==='expense' && inWin(t,w))
       .reduce((s,t)=> s + convert(t.amount, t.currency, cur), 0);
-    return total > 0 ? total / yb.days : null;
+    return total > 0 ? total / wb.days : null;
   }
 
   // Curiosita' calcolate sull'anno scelto nella sezione Statistiche.
-  function computeCuriosities(cur, year){
-    const yb = yearBounds(year);
-    const allExpenses = transactions.filter(t=>t.type==='expense' && t.date.startsWith(year + '-'));
-    if (allExpenses.length === 0) return [];
+  function computeCuriosities(cur){
+    const w = statWindow(), yb = windowBounds(w);
+    const allExpenses = transactions.filter(t=>t.type==='expense' && inWin(t,w));
+    if (allExpenses.length === 0 || !yb) return [];
     const items = [];
 
     // 1. Giorno con la spesa piu' alta in assoluto (somma di tutte le spese di quel giorno).
@@ -1635,9 +1691,8 @@
 
   // Statistiche per categoria di spesa, sull'anno scelto.
   function computeCategoryStats(cur){
-    const pre = statYear + '-';
-    const yb = yearBounds(statYear);
-    const inYear = transactions.filter(t=>t.type==='expense' && t.date.startsWith(pre));
+    const w = statWindow(), yb = windowBounds(w);
+    const inYear = transactions.filter(t=>t.type==='expense' && inWin(t,w));
     const yearTotal = inYear.reduce((s,t)=> s + convert(t.amount,t.currency,cur), 0);
     const days = yb ? yb.days : 1;
     const activeMonths = new Set(inYear.map(t=>t.date.slice(0,7))).size || 1;
@@ -1671,7 +1726,7 @@
   function renderCategoryStats(cur){
     const list = $('catStatsList'), empty = $('catStatsEmpty');
     const stats = computeCategoryStats(cur);
-    $('catStatsSub').textContent = 'Dettaglio del ' + statYear + ' · tocca una categoria per aprirla';
+    $('catStatsSub').textContent = 'Dettaglio ' + statPeriodText() + ' · tocca una categoria per aprirla';
     if (stats.length === 0){
       empty.style.display = 'block';
       list.innerHTML = '';
@@ -1698,7 +1753,7 @@
           <div class="catstat-cell"><div class="k">Media al giorno</div><div class="v">${mask(fmt(st.perDay,cur))}</div></div>
           <div class="catstat-cell"><div class="k">Spesa più grande</div><div class="v">${mask(fmt(st.maxAmt,cur))}</div><div class="k">${fmtDate(st.maxDate)}</div></div>
           <div class="catstat-cell"><div class="k">Media al mese</div><div class="v">${mask(cmp)}</div></div>
-          <div class="catstat-cell" style="grid-column:1/-1;"><div class="k">Mese più alto dell'anno</div><div class="v">${mask(topLabel)}</div></div>
+          <div class="catstat-cell" style="grid-column:1/-1;"><div class="k">Mese più alto del periodo</div><div class="v">${mask(topLabel)}</div></div>
         </div>
       </details>`;
     }).join('');
@@ -1707,7 +1762,8 @@
   $('statYearToggle').addEventListener('click', (e)=>{
     const b = e.target.closest('[data-sy]');
     if (!b) return;
-    statYear = parseInt(b.dataset.sy,10);
+    if (b.dataset.sy === 'range') statMode = 'range';
+    else { statMode = 'year'; statYear = parseInt(b.dataset.sy,10); }
     renderStatistics(settings.currency);
   });
 
@@ -1938,13 +1994,34 @@
   function trendBuckets(){
     const now = new Date();
     const out = [];
-    let keyOf, note, sub;
+    let keyOf, note, sub, inProg = true;
     if (trendGran === 'day'){
       for (let i=29;i>=0;i--){
         const d = new Date(now.getFullYear(), now.getMonth(), now.getDate()-i);
         out.push({key:localDateStr(d), label:d.getDate()+' '+MONTHS_IT[d.getMonth()]});
       }
       keyOf = t=>t.date; sub = 'ultimi 30 giorni'; note = "L'ultimo tratto tratteggiato è oggi, giornata ancora in corso.";
+    } else if (trendGran === 'range'){
+      const todayStr = localDateStr(now);
+      const toS = customRange.to < todayStr ? customRange.to : todayStr;
+      const fromS = customRange.from <= toS ? customRange.from : toS;
+      const s0 = new Date(fromS + 'T00:00:00'), e0 = new Date(toS + 'T00:00:00');
+      const days = Math.round((e0 - s0)/86400000) + 1;
+      const g = days <= 45 ? 'day' : (days <= 200 ? 'week' : 'month');
+      if (g === 'day'){
+        for (let d = new Date(s0); d <= e0; d.setDate(d.getDate()+1)) out.push({key:localDateStr(d), label:d.getDate()+' '+MONTHS_IT[d.getMonth()]});
+        keyOf = t=>t.date;
+      } else if (g === 'week'){
+        const diff = (s0.getDay()+6)%7;
+        for (let d = new Date(s0.getFullYear(), s0.getMonth(), s0.getDate()-diff); d <= e0; d.setDate(d.getDate()+7)) out.push({key:localDateStr(d), label:d.getDate()+' '+MONTHS_IT[d.getMonth()]});
+        keyOf = t=>mondayStr(t.date);
+      } else {
+        for (let d = new Date(s0.getFullYear(), s0.getMonth(), 1); d <= e0; d.setMonth(d.getMonth()+1)) out.push({key:localYmStr(d), label:MONTHS_IT[d.getMonth()]+" '"+String(d.getFullYear()).slice(2)});
+        keyOf = t=>t.date.slice(0,7);
+      }
+      sub = 'dal ' + fmtDateY(fromS) + ' al ' + fmtDateY(toS) + ' · per ' + (g==='day'?'giorno':(g==='week'?'settimana':'mese'));
+      note = 'Il periodo è raggruppato automaticamente per ' + (g==='day'?'giorno':(g==='week'?'settimana':'mese')) + '.';
+      inProg = toS >= todayStr;
     } else if (trendGran === 'week'){
       const diff = (now.getDay()+6)%7;
       const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate()-diff);
@@ -1966,7 +2043,7 @@
       }
       keyOf = t=>t.date.slice(0,7); sub = 'ultimi ' + span + ' mesi'; note = "L'ultimo tratto tratteggiato è il mese in corso, ancora incompleto.";
     }
-    return {buckets:out, keyOf, note, sub};
+    return {buckets:out, keyOf, note, sub, inProg};
   }
 
   // Voci scegliibili nel menu: totali + categorie di spesa + categorie di entrata.
@@ -2008,8 +2085,9 @@
   }
 
   function renderTrendLine(cur){
-    const {buckets, keyOf, note, sub} = trendBuckets();
+    const {buckets, keyOf, note, sub, inProg} = trendBuckets();
     const n = buckets.length;
+    $('trendRangeHost').style.display = trendGran === 'range' ? 'block' : 'none';
     const idx = {}; buckets.forEach((b,i)=> idx[b.key]=i);
     const zero = ()=> new Array(n).fill(0);
     const incT = zero(), expT = zero(), eCat = {}, iCat = {};
@@ -2039,8 +2117,8 @@
       borderColor: it.color, backgroundColor: hexToRgba(it.color,0.15),
       borderWidth:2.5, tension:0.3,
       borderDash: it.dash,
-      pointRadius: trendGran==='day' ? 0 : 3, pointHoverRadius:5, pointBackgroundColor: it.color,
-      segment:{ borderDash: ctx => ctx.p1DataIndex === n-1 ? [5,4] : undefined }
+      pointRadius: n > 31 ? 0 : 3, pointHoverRadius:5, pointBackgroundColor: it.color,
+      segment:{ borderDash: ctx => (inProg && ctx.p1DataIndex === n-1) ? [5,4] : undefined }
     }));
 
     if (trendChart){ trendChart.destroy(); trendChart = null; }
@@ -2196,31 +2274,152 @@
     showToast(replace ? 'Backup ripristinato' : 'Backup unito ai tuoi dati');
   });
 
+  // ---------- INDICATORI CHIAVE ----------
+  function renderKpis(cur){
+    const grid = $('kpiGrid');
+    const w = statWindow(), wb = windowBounds(w);
+    const inW = transactions.filter(t=>inWin(t,w));
+    if (!wb || inW.length === 0){
+      grid.innerHTML = '<div class="empty" style="grid-column:1/-1; display:block;"><span class="glyph">📊</span>Nessun dato in questo periodo.</div>';
+      return;
+    }
+    const conv = t => convert(t.amount, t.currency, cur);
+    const sum = arr => arr.reduce((s,t)=> s + conv(t), 0);
+    const exps = inW.filter(t=>t.type==='expense'), incs = inW.filter(t=>t.type==='income');
+    const expT = sum(exps), incT = sum(incs), bal = incT - expT;
+    const months = (wb.end.getFullYear()*12 + wb.end.getMonth()) - (wb.start.getFullYear()*12 + wb.start.getMonth()) + 1;
+    const mask = v => hideBalance ? '••••' : v;
+    const SAGE = 'var(--sage)', CORAL = 'var(--coral)', GOLD = 'var(--gold)';
+    const sgn = (v, x)=> (v>=0?'+':'−') + x;
+    const tiles = [];
+    const add = (k, v, s, color)=> tiles.push({k, v, s, color});
+
+    add('Entrate', mask(fmt(incT,cur)), incs.length + (incs.length===1?' movimento':' movimenti'), SAGE);
+    add('Uscite', mask(fmt(expT,cur)), exps.length + (exps.length===1?' spesa':' spese'), CORAL);
+    add('Saldo', mask(sgn(bal, fmt(Math.abs(bal),cur))), 'entrate − uscite', bal>=0 ? SAGE : CORAL);
+    if (incT > 0){
+      const rate = bal/incT*100;
+      add('Tasso di risparmio', hideBalance ? '••••' : ((rate<0?'−':'') + Math.abs(rate).toFixed(0) + '%'), rate>=0 ? 'dei guadagni messo da parte' : 'spese oltre le entrate', rate>=0 ? SAGE : CORAL);
+    }
+    if (expT > 0) add('Spesa media al mese', mask(fmt(expT/months,cur)), 'su ' + months + (months===1?' mese':' mesi'), CORAL);
+    if (incT > 0) add('Entrata media al mese', mask(fmt(incT/months,cur)), 'su ' + months + (months===1?' mese':' mesi'), SAGE);
+    if (exps.length > 0) add('Spesa media per acquisto', mask(fmt(expT/exps.length,cur)), 'su ' + exps.length + (exps.length===1?' spesa':' spese'), CORAL);
+    if (exps.length > 0){
+      let mx = exps[0]; exps.forEach(t=>{ if (conv(t) > conv(mx)) mx = t; });
+      const c = catById(mx.category) || FALLBACK_CAT;
+      add('Spesa singola più alta', mask(fmt(conv(mx),cur)), c.label + ' · ' + fmtDate(mx.date), CORAL);
+    }
+    if (exps.length > 0){
+      // giorni senza alcuna spesa e serie piu' lunga
+      const spendDays = new Set(exps.map(t=>t.date));
+      let zero = 0, streak = 0, best = 0;
+      for (let d = new Date(wb.start); d <= wb.end; d.setDate(d.getDate()+1)){
+        if (spendDays.has(localDateStr(d))){ streak = 0; } else { zero++; streak++; if (streak > best) best = streak; }
+      }
+      add('Giorni senza spese', String(zero), 'su ' + wb.days + ' giorni · serie più lunga ' + best, SAGE);
+      // quota di spesa nel weekend
+      const wk = sum(exps.filter(t=>{ const g = new Date(t.date+'T00:00:00').getDay(); return g===0 || g===6; }));
+      add('Spesa nel weekend', (wk/expT*100).toFixed(0) + '%', 'delle spese cade di sabato e domenica', GOLD);
+    }
+    // confronto col periodo precedente
+    let pf, pt, plabel;
+    if (!w.isRange){
+      const y = statYear - 1, e = wb.end;
+      pf = y + '-01-01'; pt = localDateStr(new Date(y, e.getMonth(), e.getDate())); plabel = String(y);
+    } else {
+      const prevEnd = new Date(wb.start.getFullYear(), wb.start.getMonth(), wb.start.getDate()-1);
+      const prevStart = new Date(prevEnd.getFullYear(), prevEnd.getMonth(), prevEnd.getDate()-(wb.days-1));
+      pf = localDateStr(prevStart); pt = localDateStr(prevEnd); plabel = 'periodo precedente';
+    }
+    const prevExp = sum(transactions.filter(t=>t.type==='expense' && t.date>=pf && t.date<=pt));
+    if (prevExp > 0 && expT > 0){
+      const dlt = (expT - prevExp)/prevExp*100;
+      add('Spese vs ' + (w.isRange ? 'prima' : plabel), (dlt>=0?'+':'−') + Math.abs(dlt).toFixed(0) + '%', (w.isRange ? 'prima ' : plabel + ': ') + mask(fmt(prevExp,cur)), dlt>0 ? CORAL : SAGE);
+    }
+    // soldi spostati negli investimenti nel periodo
+    const inv = inW.filter(t=>t.type==='investment' && t.flow!=='return');
+    if (inv.length > 0){
+      const net = sum(inv);
+      add(net>=0 ? 'Investito netto' : 'Prelevato netto', mask(fmt(Math.abs(net),cur)), 'versamenti − prelievi', GOLD);
+    }
+    grid.innerHTML = tiles.map(t=>`<div class="kpi"><div class="k">${t.k}</div><div class="v" style="color:${t.color};">${t.v}</div><div class="s">${t.s}</div></div>`).join('');
+  }
+
+  // ---------- SELETTORE PERIODO (condiviso: Home, Andamento, Statistiche) ----------
+  const RANGE_PRESETS = [
+    {k:'30', l:'30 giorni'}, {k:'90', l:'3 mesi'}, {k:'180', l:'6 mesi'}, {k:'365', l:'12 mesi'},
+    {k:'ytd', l:"Quest'anno"}, {k:'ly', l:'Anno scorso'}
+  ];
+  function presetRange(k){
+    const t = new Date(), ds = d => localDateStr(d);
+    if (k === 'ytd') return {from: t.getFullYear() + '-01-01', to: ds(t)};
+    if (k === 'ly') return {from: (t.getFullYear()-1) + '-01-01', to: (t.getFullYear()-1) + '-12-31'};
+    const n = parseInt(k,10);
+    return {from: ds(new Date(t.getFullYear(), t.getMonth(), t.getDate()-(n-1))), to: ds(t)};
+  }
+  function buildRangePanels(){
+    const html = `<div class="range-panel">
+      <div class="range-inputs">
+        <label>Dal<input type="date" data-r="from"></label>
+        <label>Al<input type="date" data-r="to"></label>
+      </div>
+      <div class="range-presets">${RANGE_PRESETS.map(p=>`<button type="button" class="mini-chip" data-rp="${p.k}">${p.l}</button>`).join('')}</div>
+    </div>`;
+    document.querySelectorAll('.range-host').forEach(h=> h.innerHTML = html);
+  }
+  function syncRangeInputs(){
+    const today = localDateStr(new Date());
+    document.querySelectorAll('input[data-r="from"]').forEach(i=>{ i.value = customRange.from; i.max = today; });
+    document.querySelectorAll('input[data-r="to"]').forEach(i=>{ i.value = customRange.to; i.max = today; });
+    document.querySelectorAll('[data-rp]').forEach(b=>{
+      const r = presetRange(b.dataset.rp);
+      b.classList.toggle('active', r.from === customRange.from && r.to === customRange.to);
+    });
+  }
+  function setCustomRange(r){
+    customRange = r;
+    try{ localStorage.setItem('customRange', JSON.stringify(r)); }catch(e){}
+    render();
+  }
+  document.addEventListener('change', (e)=>{
+    const inp = e.target.closest && e.target.closest('input[data-r]');
+    if (!inp || !inp.value) return;
+    const r = {...customRange};
+    r[inp.dataset.r] = inp.value;
+    if (r.from > r.to){ if (inp.dataset.r === 'from') r.to = r.from; else r.from = r.to; }
+    txnExpanded = false;
+    setCustomRange(r);
+  });
+  document.addEventListener('click', (e)=>{
+    const b = e.target.closest && e.target.closest('[data-rp]');
+    if (!b) return;
+    txnExpanded = false;
+    setCustomRange(presetRange(b.dataset.rp));
+  });
+
   function renderStatistics(cur){
     const years = statYears();
     if (!years.includes(statYear)) statYear = years[0];
-    $('statYearToggle').innerHTML = years.map(y=>`<button type="button" class="mini-chip${y===statYear?' active':''}" data-sy="${y}">${y}</button>`).join('');
-    $('statsSub').textContent = 'Spesa media e curiosità del ' + statYear;
+    $('statYearToggle').innerHTML = years.map(y=>`<button type="button" class="mini-chip${(statMode==='year' && y===statYear)?' active':''}" data-sy="${y}">${y}</button>`).join('')
+      + `<button type="button" class="mini-chip${statMode==='range'?' active':''}" data-sy="range">📅 Periodo</button>`;
+    $('statRangeHost').style.display = statMode === 'range' ? 'block' : 'none';
+    $('statsSub').textContent = 'Indicatori e curiosità ' + statPeriodText();
     renderCategoryStats(cur);
 
-    // Mese di riferimento per la media: quello in corso per l'anno corrente,
-    // altrimenti l'ultimo mese con spese di quell'anno.
-    let md;
-    if (statYear === new Date().getFullYear()) md = new Date();
-    else {
-      let last = null;
-      transactions.forEach(t=>{ if (t.type==='expense' && t.date.startsWith(statYear+'-') && (last===null || t.date>last)) last = t.date; });
-      md = last ? new Date(parseInt(last.slice(0,4),10), parseInt(last.slice(5,7),10)-1, 1) : new Date(statYear, 11, 1);
-    }
+    // Mese di riferimento per la media: quello in cui finisce il periodo.
+    const w = statWindow(), wb = windowBounds(w);
+    const md = wb ? new Date(wb.end.getFullYear(), wb.end.getMonth(), 1) : new Date();
     $('avgMonthLabel').textContent = 'In ' + monthLabel(md).toLowerCase();
     const avgMonth = avgDailySpendForMonth(cur, md);
     $('avgMonthValue').textContent = hideBalance ? '••••' : (avgMonth == null ? '—' : fmt(avgMonth, cur) + '/g');
 
-    $('avgYearLabel').textContent = 'Nel ' + statYear;
-    const avgYear = avgDailySpendForYear(cur, statYear);
+    $('avgYearLabel').textContent = statMode === 'range' ? 'Nel periodo' : 'Nel ' + statYear;
+    const avgYear = avgDailySpendForWindow(cur);
     $('avgYearValue').textContent = hideBalance ? '••••' : (avgYear == null ? '—' : fmt(avgYear, cur) + '/g');
 
-    const curios = computeCuriosities(cur, statYear);
+    renderKpis(cur);
+
+    const curios = computeCuriosities(cur);
     const empty = $('curioEmpty');
     const list = $('curioList');
     if (curios.length === 0){
@@ -2283,7 +2482,7 @@
     const cash = !!settings.cashBalance;
     const shownBalance = cash ? totals.balance - investedThisPeriod : totals.balance;
     const hasAnyInvest = getInvestments().length > 0;
-    $('ledgerLabel').textContent = (cash ? 'Cassa ' : 'Bilancio ') + (periodMode === 'month' ? 'di ' + monthLabel(viewMonth) : 'totale');
+    $('ledgerLabel').textContent = (cash ? 'Cassa ' : 'Bilancio ') + (periodMode === 'month' ? 'di ' + monthLabel(viewMonth) : (periodMode === 'range' ? 'dal ' + fmtDateY(customRange.from) + ' al ' + fmtDateY(customRange.to) : 'totale'));
     $('ledgerAmount').textContent = hideBalance ? '••••••' : fmt(shownBalance, cur);
     $('ledgerAmount').style.color = hideBalance ? 'var(--text-muted)' : (shownBalance >= 0 ? 'var(--sage)' : 'var(--coral)');
     $('cashToggleBtn').style.display = hasAnyInvest ? 'block' : 'none';
@@ -2304,6 +2503,7 @@
     $('removeImportBtn').style.display = transactions.some(t=>String(t.id).startsWith('imp1-')) ? 'inline-block' : 'none';
     renderTransactions(filtered, cur);
     renderPortfolio(cur);
+    syncRangeInputs();
   }
 
   function renderCategoryChart(filtered, cur){
@@ -2502,7 +2702,7 @@
     const list = $('txnList');
     const empty = $('txnEmpty');
     const expandBtn = $('txnExpandBtn');
-    $('txnSub').textContent = active ? 'Risultati su tutto lo storico' : (periodMode === 'month' ? 'Le tue spese e i tuoi guadagni di ' + monthLabel(viewMonth).toLowerCase() : 'Tutte le tue transazioni registrate');
+    $('txnSub').textContent = active ? 'Risultati su tutto lo storico' : (periodMode === 'month' ? 'Le tue spese e i tuoi guadagni di ' + monthLabel(viewMonth).toLowerCase() : (periodMode === 'range' ? 'Dal ' + fmtDateY(customRange.from) + ' al ' + fmtDateY(customRange.to) : 'Tutte le tue transazioni registrate'));
     $('filterToggle').classList.toggle('on', !!(txnFilter.cat || txnFilter.from || txnFilter.to));
 
     if (sortedAll.length === 0){
@@ -3155,6 +3355,9 @@
   $('closeManageBtn').addEventListener('click', ()=> closeSheet('manageCatOverlay'));
   $('manageCatOverlay').addEventListener('click', (e)=>{ if (e.target.id==='manageCatOverlay') closeSheet('manageCatOverlay'); });
 
+  buildRangePanels();
+  syncRangeInputs();
+
   // ---------- SCHEDE (navigazione in basso) ----------
   function applyTab(name){
     document.body.dataset.tab = name;
@@ -3180,6 +3383,7 @@
     $('monthNavLabel').textContent = monthLabel(viewMonth);
     $('nextMonthBtn').disabled = isCurrentMonth(viewMonth);
     $('monthNav').style.display = periodMode === 'month' ? 'flex' : 'none';
+    $('homeRangeHost').style.display = periodMode === 'range' ? 'block' : 'none';
   }
 
   document.querySelectorAll('#periodModeToggle .chip').forEach(chip=>{
